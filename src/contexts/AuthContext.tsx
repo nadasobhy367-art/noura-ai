@@ -49,7 +49,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     localStorage.removeItem('noura_remember');
     localStorage.removeItem('last_activity');
     setUser(null);
-    window.location.href = '/login';
+    // HashRouter is used for GitHub Pages, so a plain "/login" path would 404.
+    window.location.replace(`${window.location.pathname}#/login`);
   }, []);
 
   // Check session timeout based on last activity
