@@ -7,6 +7,7 @@ import { ProtectedRoute } from './contexts/AuthContext';
 import LanguageToggle from './components/LanguageToggle';
 import LogoutGear from './components/LogoutGear';
 import ArabicTextRuntime from './components/ArabicTextRuntime';
+import DemoModeBanner from './components/DemoModeBanner';
 import './App.css';
 
 // Import actual pages
@@ -89,6 +90,7 @@ const AppShellContent: FC = () => {
         <Router>
           <div className="App">
             <ArabicTextRuntime />
+            <DemoModeBanner />
             <div className="language-toggle-anchor fixed top-4 right-4 z-[1000] flex items-center gap-3">
               <LanguageToggle />
               <LogoutGear />
