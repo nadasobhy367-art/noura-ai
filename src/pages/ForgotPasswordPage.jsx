@@ -22,12 +22,16 @@ const ForgotPasswordPage = () => {
 
     setLoading(true);
 
-    // Simulate API call
+    // There is no password-reset endpoint in this build, so nothing is emailed.
     setTimeout(() => {
       setLoading(false);
-      setMessage(t('forgotPassword.validation.sent', { email }));
+      setMessage(
+        isArabic
+          ? `مفيش خدمة إرسال إيميل في النسخة دي، فمفيش رسالة اتبعتت لـ ${email}. للاستفسار: support@noura-ai.com`
+          : `This build has no email service, so no reset link was sent to ${email}. For help, contact support@noura-ai.com`
+      );
       setEmail('');
-    }, 1500);
+    }, 800);
   };
 
   return (
@@ -40,6 +44,13 @@ const ForgotPasswordPage = () => {
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('forgotPassword.title')}</h2>
             <p className="text-gray-600 text-sm">{t('forgotPassword.subtitle')}</p>
+          </div>
+
+          {/* This build has no email service, so say so before the visitor types anything. */}
+          <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            {isArabic
+              ? 'النسخة دي مفيهاش خدمة إرسال إيميل، فمفيش رابط إعادة تعيين بيتبعت. للاستفسار: support@noura-ai.com'
+              : 'This build has no email service, so no reset link is sent. For help, contact support@noura-ai.com'}
           </div>
 
           {error && (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
   secureSetItem,
@@ -13,6 +13,12 @@ import NouraLogoFinal, { NouraLogoHero } from '../components/NouraLogo';
 import { logAuditEvent, startUserSession } from '../utils/analyticsService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
+import {
+  DEMO_ROLE_ROUTES,
+  DEMO_STRINGS,
+  demoUserForRole,
+  startDemoSession,
+} from '../utils/demoData';
 
 const LoginPage = () => {
   const [role, setRole] = useState('doctor');
@@ -25,6 +31,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { t, getObject, isArabic } = useLanguage();
+  const demoText = isArabic ? DEMO_STRINGS.ar : DEMO_STRINGS.en;
 
   // Theme handled by ThemeContext (persists to localStorage and toggles class)
 
@@ -130,6 +137,31 @@ const LoginPage = () => {
     }
   };
 
+  // ── Demo entry ─────────────────────────────────────────
+  // Signs the visitor in with local sample data instead of calling the API,
+  // so the demo works while no backend is running.
+  const handleEnterDemo = () => {
+    setError('');
+    setLoading(true);
+
+    const demoUser = demoUserForRole(role);
+    login(demoUser);
+    startDemoSession(role);
+    startUserSession(demoUser);
+    logAuditEvent({
+      action: 'DEMO_LOGIN',
+      status: 'success',
+      details: `Demo session started as ${demoUser.role} (sample data)`,
+      user: demoUser,
+      sessionId: demoUser.sessionId,
+    });
+
+    setLoading(false);
+    setTimeout(() => {
+      navigate(DEMO_ROLE_ROUTES[demoUser.role] || '/login', { replace: true });
+    }, 100);
+  };
+
   // ── Load remembered device ─────────────────────────────────────
   useEffect(() => {
     try {
@@ -177,7 +209,11 @@ const LoginPage = () => {
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Background */}
       <div className="fixed inset-0 z-0">
-        <img src={process.env.PUBLIC_URL + "/assets/images/login-bg.jpg"} alt="" className="w-full h-full object-cover" />
+        <img
+          src={process.env.PUBLIC_URL + '/assets/images/login-bg.jpg'}
+          alt=""
+          className="w-full h-full object-cover"
+        />
         <div className="absolute inset-0 bg-black/45" />
         <div
           className="absolute inset-0 opacity-10"
@@ -278,6 +314,40 @@ const LoginPage = () => {
               </p>
             </div>
 
+            {/* Demo access - the public demo has no backend, so this is the way in */}
+            <div
+              className={`mb-5 rounded-xl border-2 p-4 ${
+                isDark ? 'border-amber-500 bg-amber-400/10' : 'border-amber-400 bg-amber-50'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={handleEnterDemo}
+                disabled={loading}
+                className="w-full rounded-lg bg-amber-400 px-4 py-3 text-sm font-bold text-amber-950
+                  transition hover:bg-amber-300 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <span className={isArabic ? 'ml-2' : 'mr-2'}>👀</span>
+                {demoText.enter}
+              </button>
+              <p
+                className={`mt-2 text-center text-xs ${isDark ? 'text-amber-200' : 'text-amber-900'}`}
+              >
+                {demoText.enterHint}
+              </p>
+            </div>
+
+            {/* Divider before the real login form */}
+            <div className="mb-5 flex items-center gap-3">
+              <div className={`h-px flex-1 ${isDark ? 'bg-gray-600' : 'bg-gray-200'}`} />
+              <span
+                className={`text-xs uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+              >
+                {demoText.or}
+              </span>
+              <div className={`h-px flex-1 ${isDark ? 'bg-gray-600' : 'bg-gray-200'}`} />
+            </div>
+
             {/* Error */}
             {error && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-center text-sm">
@@ -375,12 +445,12 @@ const LoginPage = () => {
                     {t('login.rememberDevice')}
                   </label>
                 </div>
-                <a
-                  href="/forgot-password"
+                <Link
+                  to="/forgot-password"
                   className="text-sm text-blue-500 hover:text-blue-600 hover:underline"
                 >
                   {t('login.forgotPassword')}
-                </a>
+                </Link>
               </div>
 
               {/* Submit */}
