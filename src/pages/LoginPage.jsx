@@ -224,7 +224,7 @@ const LoginPage = () => {
       </div>
 
       {/* ════════════ LEFT — Branding ════════════ */}
-      <div className="w-full lg:w-1/2 relative z-10 flex items-center justify-center p-6 min-h-[60vh] lg:min-h-screen">
+      <div className="order-2 lg:order-1 w-full lg:w-1/2 relative z-10 flex items-center justify-center p-6 min-h-[60vh] lg:min-h-screen">
         <div className="max-w-xl text-center">
           {/* Hero logo */}
           <div className="mb-8 flex justify-center">
@@ -276,7 +276,7 @@ const LoginPage = () => {
       </div>
 
       {/* ════════════ RIGHT — Login Form ════════════ */}
-      <div className="w-full lg:w-1/2 relative z-10 flex items-center justify-center p-6 min-h-screen">
+      <div className="order-1 lg:order-2 w-full lg:w-1/2 relative z-10 flex items-center justify-center p-6 pt-16 lg:pt-6 min-h-screen">
         <div className="max-w-md w-full">
           <div
             className={`rounded-2xl shadow-xl p-8 border ${
