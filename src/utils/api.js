@@ -1,4 +1,5 @@
 import { API_BASE_URL, API_TIMEOUT_MS } from '../config/api';
+import { isDemoMode, resolveDemoRequest } from './demoData';
 
 const getToken = () => sessionStorage.getItem('auth_token');
 const setToken = token => sessionStorage.setItem('auth_token', token);
@@ -32,6 +33,12 @@ const fileToBase64 = file =>
   });
 
 const request = async (path, options = {}) => {
+  // Demo mode answers locally instead of calling the API. Every caller below
+  // keeps its normal code path, so nothing changes once a real backend is up.
+  if (isDemoMode()) {
+    return resolveDemoRequest(path, options);
+  }
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 

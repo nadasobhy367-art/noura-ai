@@ -1,4 +1,5 @@
 import { API_BASE_URL, API_UNAVAILABLE_MESSAGE } from '../config/api';
+import { isDemoMode, DEMO_CHAT_REPLY } from './demoData';
 
 const getToken = () => sessionStorage.getItem('auth_token');
 
@@ -8,6 +9,13 @@ const getToken = () => sessionStorage.getItem('auth_token');
  */
 export async function sendMessageToMedicalAI(message, history = []) {
   if (!String(message || '').trim()) throw new Error('EMPTY_MESSAGE');
+
+  // Demo mode has no AI backend, so answer with an honest placeholder instead
+  // of failing. Real API path below is untouched.
+  if (isDemoMode()) {
+    const isArabic = (document.documentElement.lang || 'en') === 'ar';
+    return isArabic ? DEMO_CHAT_REPLY.ar : DEMO_CHAT_REPLY.en;
+  }
 
   let response;
 

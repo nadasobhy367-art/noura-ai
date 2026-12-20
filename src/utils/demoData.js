@@ -1,0 +1,760 @@
+/**
+ * Demo mode.
+ *
+ * The public demo of Noura AI has no backend: https://nadasobhy234-noura-ai.hf.space/api
+ * answers nothing, so the login screen could never get past "Failed to fetch".
+ *
+ * This file holds the smallest possible local stand-in for that backend:
+ * a demo session (login / session restore) plus sample records for the screens
+ * that read data. Everything here is switched on only when the visitor presses
+ * "Enter demo" on the login screen (see `isDemoMode`), so the real API paths in
+ * `utils/api.js` stay exactly as they are and work again the moment a real
+ * backend is reachable and the visitor logs in normally.
+ *
+ * Everything in here is SAMPLE data. It is not a medical result and it is not
+ * a real patient record.
+ */
+
+const DEMO_FLAG_KEY = 'noura_demo_mode';
+const DEMO_TOKEN = 'demo-session-no-backend';
+const DEMO_SESSION_ID = 'DEMO-SESSION-0001';
+const TOKEN_KEY = 'auth_token';
+
+// ==================== FLAG / SESSION ====================
+
+export const isDemoMode = () => {
+  try {
+    return sessionStorage.getItem(DEMO_FLAG_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+export const clearDemoSession = () => {
+  try {
+    sessionStorage.removeItem(DEMO_FLAG_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // storage unavailable - nothing to clear
+  }
+};
+
+const readSessionUser = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem('secure_user') || 'null');
+  } catch {
+    return null;
+  }
+};
+
+export const DEMO_ROLE_ROUTES = {
+  doctor: '/doctor-dashboard',
+  nurse: '/nurse-dashboard',
+  patient: '/patient-dashboard',
+  admin: '/admin-dashboard',
+};
+
+// ==================== SAMPLE USERS ====================
+
+const DEMO_DOCTORS = [
+  {
+    id: 'DR-2026-001',
+    userId: 'DR-2026-001',
+    name: 'Dr. Salma Adel',
+    email: 'salma.adel@sample.demo',
+    role: 'doctor',
+    status: 'active',
+    specialty: 'breast',
+    specialtyName: 'Breast Imaging',
+    specialtyIcon: '🩺',
+    department: 'Breast Imaging Unit',
+    createdAt: '2026-01-12',
+    lastLogin: '2026-12-19T08:40:00.000Z',
+  },
+  {
+    id: 'DR-2026-002',
+    userId: 'DR-2026-002',
+    name: 'Dr. Karim Fahmy',
+    email: 'karim.fahmy@sample.demo',
+    role: 'doctor',
+    status: 'active',
+    specialty: 'general',
+    specialtyName: 'General Oncology',
+    specialtyIcon: '👨‍⚕️',
+    department: 'General Oncology',
+    createdAt: '2026-02-03',
+    lastLogin: '2026-12-18T13:05:00.000Z',
+  },
+];
+
+const DEMO_NURSES = [
+  {
+    id: 'NU-2026-001',
+    userId: 'NU-2026-001',
+    name: 'Hana Youssef',
+    email: 'hana.youssef@sample.demo',
+    role: 'nurse',
+    status: 'active',
+    assignedDoctorId: 'DR-2026-001',
+    department: 'Breast Imaging Unit',
+    createdAt: '2026-01-25',
+    lastLogin: '2026-12-19T07:55:00.000Z',
+  },
+  {
+    id: 'NU-2026-002',
+    userId: 'NU-2026-002',
+    name: 'Nour Ibrahim',
+    email: 'nour.ibrahim@sample.demo',
+    role: 'nurse',
+    status: 'inactive',
+    assignedDoctorId: 'DR-2026-002',
+    department: 'General Oncology',
+    createdAt: '2026-03-08',
+    lastLogin: '2026-11-30T10:20:00.000Z',
+  },
+];
+
+const DEMO_PATIENTS = [
+  {
+    id: 'PT-2026-001',
+    userId: 'PT-2026-001',
+    patientId: 'PT-2026-001',
+    name: 'Mariam Adel',
+    email: 'mariam.adel@sample.demo',
+    phone: '+20 100 000 0001',
+    role: 'patient',
+    status: 'active',
+    age: 34,
+    assignedDoctorId: 'DR-2026-001',
+    assignedDoctorName: 'Dr. Salma Adel',
+    assignedDoctorIcon: '🩺',
+    lastVisit: '2026-11-18',
+    nextAppointment: '2027-01-14',
+    createdAt: '2026-01-20',
+    medicalInfo: { familyHistory: 'No', ageGroup: '30-40', bmi: 23.6 },
+  },
+  {
+    id: 'PT-2026-002',
+    userId: 'PT-2026-002',
+    patientId: 'PT-2026-002',
+    name: 'Yasmin Tarek',
+    email: 'yasmin.tarek@sample.demo',
+    phone: '+20 100 000 0002',
+    role: 'patient',
+    status: 'active',
+    age: 47,
+    assignedDoctorId: 'DR-2026-001',
+    assignedDoctorName: 'Dr. Salma Adel',
+    assignedDoctorIcon: '🩺',
+    lastVisit: '2026-12-02',
+    nextAppointment: '2026-12-28',
+    createdAt: '2026-02-11',
+    medicalInfo: { familyHistory: 'Yes', ageGroup: '40-50', bmi: 27.1 },
+  },
+  {
+    id: 'PT-2026-003',
+    userId: 'PT-2026-003',
+    patientId: 'PT-2026-003',
+    name: 'Salma Hesham',
+    email: 'salma.hesham@sample.demo',
+    phone: '+20 100 000 0003',
+    role: 'patient',
+    status: 'pending',
+    age: 29,
+    assignedDoctorId: 'DR-2026-002',
+    assignedDoctorName: 'Dr. Karim Fahmy',
+    assignedDoctorIcon: '👨‍⚕️',
+    lastVisit: '2026-12-10',
+    nextAppointment: '2027-02-05',
+    createdAt: '2026-04-02',
+    medicalInfo: { familyHistory: 'No', ageGroup: '20-30', bmi: 21.9 },
+  },
+  {
+    id: 'PT-2026-004',
+    userId: 'PT-2026-004',
+    patientId: 'PT-2026-004',
+    name: 'Dina Mahmoud',
+    email: 'dina.mahmoud@sample.demo',
+    phone: '+20 100 000 0004',
+    role: 'patient',
+    status: 'active',
+    age: 52,
+    assignedDoctorId: 'DR-2026-002',
+    assignedDoctorName: 'Dr. Karim Fahmy',
+    assignedDoctorIcon: '👨‍⚕️',
+    lastVisit: '2026-10-07',
+    nextAppointment: '2027-01-20',
+    createdAt: '2026-05-19',
+    medicalInfo: { familyHistory: 'Yes', ageGroup: '50-60', bmi: 26.4 },
+  },
+];
+
+const DEMO_ADMINS = [
+  {
+    id: 'AD-2026-001',
+    userId: 'AD-2026-001',
+    name: 'Omar Tarek',
+    email: 'omar.tarek@sample.demo',
+    role: 'admin',
+    status: 'active',
+    department: 'System Administration',
+    createdAt: '2026-01-05',
+    lastLogin: '2026-12-19T06:30:00.000Z',
+  },
+];
+
+const SAMPLE_NOTE = 'Sample record for the demo. Not a real clinical result.';
+
+const DEMO_SCANS = [
+  {
+    id: 101,
+    patientId: 'PT-2026-001',
+    date: '2026-11-18',
+    scanType: 'Sample Mammogram',
+    result: 'Normal',
+    confidence: 88,
+    doctorReview: 'Reviewed by Dr. Salma Adel',
+    notes: SAMPLE_NOTE,
+    status: 'completed',
+    sample: true,
+  },
+  {
+    id: 102,
+    patientId: 'PT-2026-001',
+    date: '2026-06-03',
+    scanType: 'Sample Ultrasound',
+    result: 'Follow-up',
+    confidence: 71,
+    doctorReview: 'Reviewed by Dr. Salma Adel',
+    notes: SAMPLE_NOTE,
+    status: 'completed',
+    sample: true,
+  },
+  {
+    id: 103,
+    patientId: 'PT-2026-001',
+    date: '2026-02-11',
+    scanType: 'Sample Mammogram',
+    result: 'Normal',
+    confidence: 63,
+    doctorReview: 'Reviewed by Dr. Salma Adel',
+    notes: SAMPLE_NOTE,
+    status: 'completed',
+    sample: true,
+  },
+  {
+    id: 104,
+    patientId: 'PT-2026-002',
+    date: '2026-12-02',
+    scanType: 'Sample Mammogram',
+    result: 'Follow-up',
+    confidence: 68,
+    doctorReview: null,
+    notes: SAMPLE_NOTE,
+    status: 'completed',
+    sample: true,
+  },
+  {
+    id: 105,
+    patientId: 'PT-2026-003',
+    date: '2026-12-10',
+    scanType: 'Sample Ultrasound',
+    result: 'Normal',
+    confidence: 91,
+    doctorReview: 'Reviewed by Dr. Karim Fahmy',
+    notes: SAMPLE_NOTE,
+    status: 'completed',
+    sample: true,
+  },
+  {
+    id: 106,
+    patientId: 'PT-2026-004',
+    date: '2026-10-07',
+    scanType: 'Sample MRI',
+    result: 'Normal',
+    confidence: 84,
+    doctorReview: 'Reviewed by Dr. Karim Fahmy',
+    notes: SAMPLE_NOTE,
+    status: 'completed',
+    sample: true,
+  },
+];
+
+const DEMO_ACCESS_REQUESTS = [
+  {
+    id: 'AR-2026-001',
+    requestingDoctorId: 'DR-2026-002',
+    requestingDoctorName: 'Dr. Karim Fahmy',
+    patientId: 'PT-2026-002',
+    patientName: 'Yasmin Tarek',
+    primaryDoctorId: 'DR-2026-001',
+    primaryDoctorName: 'Dr. Salma Adel',
+    reason: 'Second opinion on the December screening (sample request).',
+    status: 'pending',
+    requestDate: '2026-12-15T09:20:00.000Z',
+    reviewNotes: '',
+    expiryDate: null,
+  },
+  {
+    id: 'AR-2026-002',
+    requestingDoctorId: 'DR-2026-001',
+    requestingDoctorName: 'Dr. Salma Adel',
+    patientId: 'PT-2026-004',
+    patientName: 'Dina Mahmoud',
+    primaryDoctorId: 'DR-2026-002',
+    primaryDoctorName: 'Dr. Karim Fahmy',
+    reason: 'Cover during leave (sample request).',
+    status: 'approved',
+    requestDate: '2026-11-02T11:00:00.000Z',
+    reviewNotes: 'Approved for 14 days (sample).',
+    expiryDate: '2026-12-31T00:00:00.000Z',
+  },
+];
+
+const DEMO_MESSAGES = [
+  {
+    id: 'MSG-001',
+    senderId: 'DR-2026-001',
+    senderName: 'Dr. Salma Adel',
+    receiverId: 'PT-2026-001',
+    receiverName: 'Mariam Adel',
+    content: 'Your November screening is reviewed. This is sample demo data.',
+    read: false,
+    createdAt: '2026-12-18T10:15:00.000Z',
+  },
+];
+
+const DEMO_AUDIT_LOGS = [
+  [
+    'LOGIN',
+    'success',
+    'Successful login for DR-2026-001',
+    'DR-2026-001',
+    'Dr. Salma Adel',
+    'doctor',
+  ],
+  [
+    'VIEW_RESULTS',
+    'success',
+    'Viewed results for scan 101',
+    'DR-2026-001',
+    'Dr. Salma Adel',
+    'doctor',
+  ],
+  ['UPLOAD_SCAN', 'success', 'Uploaded Mammogram scan', 'NU-2026-001', 'Hana Youssef', 'nurse'],
+  ['LOGIN', 'success', 'Successful login for PT-2026-001', 'PT-2026-001', 'Mariam Adel', 'patient'],
+  [
+    'ACCESS_REQUEST',
+    'success',
+    'Access request created for PT-2026-002',
+    'DR-2026-002',
+    'Dr. Karim Fahmy',
+    'doctor',
+  ],
+  [
+    'ACCESS_APPROVED',
+    'success',
+    'Access request AR-2026-002 approved',
+    'AD-2026-001',
+    'Omar Tarek',
+    'admin',
+  ],
+  [
+    'LOGIN_FAILED',
+    'failed',
+    'Failed login attempt for PT-2026-009',
+    'PT-2026-009',
+    'Unknown',
+    'patient',
+  ],
+  ['LOGOUT', 'success', 'User logged out (manual_logout)', 'PT-2026-001', 'Mariam Adel', 'patient'],
+  [
+    'VIEW_RESULTS',
+    'success',
+    'Viewed results for scan 105',
+    'DR-2026-002',
+    'Dr. Karim Fahmy',
+    'doctor',
+  ],
+  ['UPLOAD_SCAN', 'success', 'Uploaded Ultrasound scan', 'NU-2026-001', 'Hana Youssef', 'nurse'],
+].map((row, index) => {
+  const [action, status, details, userId, userName, role] = row;
+  const timestamp = new Date(
+    Date.UTC(2026, 11, 19 - Math.floor(index / 3), 8 + index, 12, 0)
+  ).toISOString();
+  return {
+    id: `demo-log-${index + 1}`,
+    timestamp,
+    userId,
+    userName,
+    role,
+    action,
+    status,
+    details,
+    ip: `10.0.0.${20 + index}`,
+    device: index % 3 === 0 ? 'Mobile' : 'Desktop',
+    route: '/',
+    sessionId: DEMO_SESSION_ID,
+    metadata: {},
+    sample: true,
+  };
+});
+
+// ==================== SESSION HELPERS ====================
+
+export const getAllDemoUsers = () => [
+  ...DEMO_ADMINS,
+  ...DEMO_DOCTORS,
+  ...DEMO_NURSES,
+  ...DEMO_PATIENTS,
+];
+
+export const demoUserForRole = (role = 'doctor') => {
+  const base =
+    role === 'admin'
+      ? DEMO_ADMINS[0]
+      : role === 'nurse'
+        ? DEMO_NURSES[0]
+        : role === 'patient'
+          ? DEMO_PATIENTS[0]
+          : DEMO_DOCTORS[0];
+
+  return {
+    ...base,
+    demo: true,
+    sessionId: DEMO_SESSION_ID,
+    loginTime: new Date().toISOString(),
+  };
+};
+
+/**
+ * Turns demo mode on for this browser tab and stores the demo session the same
+ * way a real login does, so a page reload restores the visitor into the demo.
+ */
+export const startDemoSession = (role = 'doctor') => {
+  const user = demoUserForRole(role);
+  try {
+    sessionStorage.setItem(DEMO_FLAG_KEY, 'true');
+    sessionStorage.setItem(TOKEN_KEY, DEMO_TOKEN);
+    sessionStorage.setItem('secure_user', JSON.stringify(user));
+    localStorage.setItem('last_activity', Date.now().toString());
+  } catch {
+    // storage unavailable - the demo will still run for this page view
+  }
+  return user;
+};
+
+// ==================== SAMPLE DATA LOOKUPS ====================
+
+let demoScans = DEMO_SCANS.map(scan => ({ ...scan }));
+let demoRequests = DEMO_ACCESS_REQUESTS.map(request => ({ ...request }));
+
+const scansForPatient = patientId =>
+  demoScans
+    .filter(scan => String(scan.patientId) === String(patientId))
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+const findPatient = patientId =>
+  DEMO_PATIENTS.find(
+    patient =>
+      String(patient.patientId) === String(patientId) || String(patient.id) === String(patientId)
+  ) || null;
+
+const parseBody = body => {
+  if (!body) return {};
+  if (typeof body === 'string') {
+    try {
+      return JSON.parse(body);
+    } catch {
+      return {};
+    }
+  }
+  return body;
+};
+
+/**
+ * Answers an API call locally, in the same shape the real API answers with.
+ * Unknown routes return an empty object instead of failing the screen.
+ */
+export const resolveDemoRequest = (path, options = {}) => {
+  const cleanPath =
+    String(path || '')
+      .split('?')[0]
+      .replace(/\/+$/, '') || '/';
+  const method = String(options.method || 'GET').toUpperCase();
+  const body = parseBody(options.body);
+  const currentUser = readSessionUser();
+
+  // ---- auth ----
+  if (cleanPath === '/auth/login' && method === 'POST') {
+    return { token: DEMO_TOKEN, user: demoUserForRole(body.role || 'doctor') };
+  }
+  if (cleanPath === '/auth/me') {
+    return { user: currentUser || demoUserForRole('doctor') };
+  }
+  if (cleanPath === '/auth/logout') {
+    return { ok: true };
+  }
+  if (cleanPath === '/auth/register') {
+    return { user: { ...body, id: body.userId || 'PT-2026-900', demo: true } };
+  }
+
+  // ---- users ----
+  if (cleanPath === '/users' && method === 'GET') {
+    return { users: getAllDemoUsers() };
+  }
+  if (/^\/users\/[^/]+$/.test(cleanPath) && method === 'DELETE') {
+    return { ok: true };
+  }
+
+  // ---- patients ----
+  if (cleanPath === '/patients' && method === 'GET') {
+    return { patients: DEMO_PATIENTS };
+  }
+  const patientScansMatch = cleanPath.match(/^\/patients\/([^/]+)\/scans$/);
+  if (patientScansMatch) {
+    return { scans: scansForPatient(patientScansMatch[1]) };
+  }
+  const patientRequestsMatch = cleanPath.match(/^\/patients\/([^/]+)\/access-requests$/);
+  if (patientRequestsMatch) {
+    return {
+      requests: demoRequests.filter(
+        request => String(request.patientId) === String(patientRequestsMatch[1])
+      ),
+    };
+  }
+  const patientMatch = cleanPath.match(/^\/patients\/([^/]+)$/);
+  if (patientMatch) {
+    const patient = findPatient(patientMatch[1]) || currentUser;
+    if (method === 'PUT') return { patient: { ...patient, ...body } };
+    return { patient };
+  }
+
+  // ---- doctors ----
+  if (cleanPath === '/doctors' && method === 'GET') {
+    return { doctors: DEMO_DOCTORS };
+  }
+  if (cleanPath === '/doctors/access-requests') {
+    if (method === 'POST') {
+      const doctor = currentUser || DEMO_DOCTORS[0];
+      const patient = findPatient(body.patientId);
+      const request = {
+        id: `AR-DEMO-${Date.now()}`,
+        requestingDoctorId: doctor.userId || doctor.id,
+        requestingDoctorName: doctor.name,
+        patientId: body.patientId,
+        patientName: patient?.name || body.patientId,
+        primaryDoctorId: patient?.assignedDoctorId || null,
+        primaryDoctorName: patient?.assignedDoctorName || null,
+        reason: body.reason || '',
+        status: 'pending',
+        requestDate: new Date().toISOString(),
+        reviewNotes: '',
+        expiryDate: null,
+        sample: true,
+      };
+      demoRequests = [request, ...demoRequests];
+      return { request };
+    }
+    return { requests: demoRequests };
+  }
+  const doctorPatientsMatch = cleanPath.match(/^\/doctors\/([^/]+)\/patients$/);
+  if (doctorPatientsMatch) {
+    return {
+      patients: DEMO_PATIENTS.filter(
+        patient => String(patient.assignedDoctorId) === String(doctorPatientsMatch[1])
+      ),
+    };
+  }
+  const doctorMatch = cleanPath.match(/^\/doctors\/([^/]+)$/);
+  if (doctorMatch) {
+    return {
+      doctor:
+        DEMO_DOCTORS.find(
+          doctor =>
+            String(doctor.id) === String(doctorMatch[1]) ||
+            String(doctor.userId) === String(doctorMatch[1])
+        ) || null,
+    };
+  }
+
+  // ---- access requests ----
+  if (cleanPath === '/access-requests') {
+    return { requests: demoRequests };
+  }
+  const accessRequestMatch = cleanPath.match(/^\/access-requests\/([^/]+)$/);
+  if (accessRequestMatch) {
+    const id = accessRequestMatch[1];
+    demoRequests = demoRequests.map(request =>
+      String(request.id) === String(id)
+        ? {
+            ...request,
+            status: body.status || request.status,
+            reviewNotes: body.reviewNotes || request.reviewNotes,
+            expiryDate:
+              body.status === 'approved'
+                ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
+                : request.expiryDate,
+          }
+        : request
+    );
+    return { request: demoRequests.find(request => String(request.id) === String(id)) || null };
+  }
+
+  // ---- scans ----
+  if (cleanPath === '/scans' && method === 'GET') {
+    return { scans: demoScans };
+  }
+  if (cleanPath === '/scans/upload' && method === 'POST') {
+    const scan = {
+      id: 900 + demoScans.length,
+      patientId: body.patientId || currentUser?.userId || 'PT-2026-001',
+      date: new Date().toISOString().slice(0, 10),
+      scanType: body.scanType ? `${body.scanType} (sample)` : 'Sample scan',
+      result: 'Pending review',
+      confidence: 0,
+      doctorReview: null,
+      notes: `Uploaded in demo mode (${body.fileName || 'sample file'}). Sample record, not analysed.`,
+      status: 'pending',
+      sample: true,
+    };
+    demoScans = [scan, ...demoScans];
+    return { scan };
+  }
+  const scanMatch = cleanPath.match(/^\/scans\/([^/]+)$/);
+  if (scanMatch) {
+    const id = scanMatch[1];
+    const scan = demoScans.find(item => String(item.id) === String(id)) || null;
+    if (method === 'PUT') {
+      demoScans = demoScans.map(item =>
+        String(item.id) === String(id) ? { ...item, ...body } : item
+      );
+      return { scan: demoScans.find(item => String(item.id) === String(id)) || scan };
+    }
+    if (method === 'DELETE') return { ok: true };
+    return { scan };
+  }
+
+  // ---- messages ----
+  if (cleanPath === '/messages') {
+    if (method === 'POST') {
+      const message = {
+        id: `MSG-DEMO-${Date.now()}`,
+        senderId: currentUser?.userId || currentUser?.id,
+        senderName: currentUser?.name,
+        receiverId: body.receiverId,
+        content: body.content,
+        read: false,
+        createdAt: new Date().toISOString(),
+        sample: true,
+      };
+      DEMO_MESSAGES.push(message);
+      return { message };
+    }
+    return { messages: DEMO_MESSAGES };
+  }
+  const messageReadMatch = cleanPath.match(/^\/messages\/([^/]+)\/read$/);
+  if (messageReadMatch) {
+    return { message: DEMO_MESSAGES.find(message => message.id === messageReadMatch[1]) || null };
+  }
+  const messageMatch = cleanPath.match(/^\/messages\/([^/]+)$/);
+  if (messageMatch) {
+    if (method === 'DELETE') return { ok: true };
+    return {
+      messages: DEMO_MESSAGES.filter(
+        message => message.senderId === messageMatch[1] || message.receiverId === messageMatch[1]
+      ),
+    };
+  }
+
+  return {};
+};
+
+// ==================== ANALYTICS / AUDIT (read-only screens) ====================
+
+const DEMO_HOURLY_LOAD = Array.from({ length: 24 }, (_, hour) => ({
+  hour: `${String(hour).padStart(2, '0')}:00`,
+  active: hour >= 8 && hour <= 17 ? 2 + ((hour * 3) % 5) : (hour * 2) % 3,
+  logins: hour >= 8 && hour <= 17 ? 1 + ((hour * 5) % 4) : hour % 2,
+}));
+
+const DEMO_DAILY_ACTIVITY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => ({
+  day,
+  events: 24 + index * 7,
+  failed: index % 3,
+}));
+
+const DEMO_ACTION_BREAKDOWN = [
+  { name: 'LOGIN', value: 42 },
+  { name: 'VIEW_RESULTS', value: 31 },
+  { name: 'UPLOAD_SCAN', value: 18 },
+  { name: 'ACCESS_REQUEST', value: 9 },
+  { name: 'LOGOUT', value: 7 },
+  { name: 'LOGIN_FAILED', value: 3 },
+];
+
+/**
+ * Sample answers for the audit / analytics screens, which fetch on their own
+ * instead of going through `utils/api.js`.
+ */
+export const resolveDemoAnalytics = path => {
+  const cleanPath = String(path || '')
+    .split('?')[0]
+    .replace(/\/+$/, '');
+
+  if (cleanPath === '/logs/audit') {
+    return { logs: DEMO_AUDIT_LOGS };
+  }
+
+  if (cleanPath === '/analytics/summary') {
+    return {
+      summary: {
+        totalEvents: DEMO_AUDIT_LOGS.length * 12,
+        activeUsers: 3,
+        successLogins: 42,
+        failedLogins: 3,
+        uploadsCount: 18,
+        peakHour: { hour: '11:00', logins: 5 },
+      },
+      hourlyLoad: DEMO_HOURLY_LOAD,
+      dailyActivity: DEMO_DAILY_ACTIVITY,
+      actionBreakdown: DEMO_ACTION_BREAKDOWN,
+    };
+  }
+
+  // Anything else (recognition events, etc.) falls back to the screens' own
+  // local demo data.
+  return null;
+};
+
+// ==================== DEMO CHAT REPLY ====================
+
+export const DEMO_CHAT_REPLY = {
+  en: 'Demo mode: I am a placeholder assistant, so I cannot give medical advice. The real assistant needs the Noura AI backend. This demo only shows the app screens with sample data.',
+  ar: 'ده وضع تجريبي: أنا مساعد وهمي، ومش هقدر أدي نصيحة طبية. المساعد الحقيقي محتاج سيرفر Noura AI. العرض التجريبي ده بيوري شاشات التطبيق ببيانات تجريبية بس.',
+};
+
+// ==================== UI TEXT ====================
+
+export const DEMO_STRINGS = {
+  en: {
+    or: 'or',
+    enter: 'Enter demo',
+    enterHint: 'No backend needed. Opens the app with sample data so you can look around.',
+    badge: 'Sample data',
+    bannerNotice: 'Sample data only. No real patient records and no real medical results.',
+    bannerSwitch: 'Switch view:',
+    exit: 'Exit demo',
+    roleNames: { doctor: 'Doctor', nurse: 'Nurse', patient: 'Patient', admin: 'Admin' },
+  },
+  ar: {
+    or: 'أو',
+    enter: 'دخول العرض التجريبي',
+    enterHint: 'مش محتاج سيرفر. بيفتح التطبيق ببيانات تجريبية علشان تتفرج على الشاشات.',
+    badge: 'بيانات تجريبية',
+    bannerNotice: 'بيانات تجريبية فقط. مفيش سجلات مرضى حقيقية ولا نتائج طبية حقيقية.',
+    bannerSwitch: 'بدّل الشاشة:',
+    exit: 'خروج من العرض',
+    roleNames: { doctor: 'طبيب', nurse: 'ممرضة', patient: 'مريض', admin: 'مدير' },
+  },
+};

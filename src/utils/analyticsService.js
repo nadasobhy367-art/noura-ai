@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../config/api';
+import { isDemoMode, resolveDemoAnalytics } from './demoData';
 
 const AUDIT_LOGS_KEY = 'noura_audit_logs';
 const ACTIVE_SESSIONS_KEY = 'noura_active_sessions';
@@ -29,6 +30,9 @@ const getCurrentUser = () => safeJsonParse(sessionStorage.getItem('secure_user')
 const getAuthToken = () => sessionStorage.getItem('auth_token');
 
 const postToApi = async (path, payload) => {
+  // Demo mode has no backend: audit and session events stay in local storage.
+  if (isDemoMode()) return null;
+
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method: 'POST',
@@ -47,6 +51,9 @@ const postToApi = async (path, payload) => {
 };
 
 const getFromApi = async path => {
+  // Demo mode answers from local sample data instead of the API.
+  if (isDemoMode()) return resolveDemoAnalytics(path);
+
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       credentials: 'include',
