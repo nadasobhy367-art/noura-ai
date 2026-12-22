@@ -1519,9 +1519,6 @@ const PatientDashboard = () => {
           <p className="text-gray-400 text-sm">
             © 2026 Noura AI Patient Dashboard. All medical data is encrypted and protected.
           </p>
-          <p className="text-gray-500 text-xs mt-2">
-            For emergencies, contact: +20 122 568 1935 • nadasobhy367@gmail.com
-          </p>
           <div className="mt-4 flex justify-center space-x-4">
             <span className="text-xs text-gray-500">AES-256 Encryption</span>
             <span className="text-xs text-gray-500">•</span>

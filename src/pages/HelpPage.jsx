@@ -54,8 +54,6 @@ const HelpPage = () => {
         ],
         emergencyContacts: [
           { type: 'طوارئ طبية', number: '123', icon: '🚑' },
-          { type: 'دعم تقني', number: '+20 122 568 1935', icon: '🛠️' },
-          { type: 'دعم المستخدمين', number: '+20 122 568 1935', icon: '👥' },
         ],
         faqs: [
           {
@@ -131,8 +129,6 @@ const HelpPage = () => {
         ],
         emergencyContacts: [
           { type: 'Medical Emergency', number: '123', icon: '🚑' },
-          { type: 'Technical Support', number: '+20 122 568 1935', icon: '🛠️' },
-          { type: 'Patient Support', number: '+20 122 568 1935', icon: '👥' },
         ],
         faqs: [
           {

@@ -276,15 +276,6 @@ const AIChatbot = () => {
             </div>
           </div>
 
-          {/* Footer */}
-          <div className="px-4 pb-3 flex items-center justify-center gap-4 text-xs text-gray-400">
-            <span className="flex items-center gap-1">
-              <Phone className="w-3 h-3" /> +20 100 000 0000
-            </span>
-            <span className="flex items-center gap-1">
-              <Mail className="w-3 h-3" /> support@noura-ai.com
-            </span>
-          </div>
         </div>
       )}
     </>

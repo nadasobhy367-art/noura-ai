@@ -409,14 +409,6 @@ const PatientHomePage = () => {
               <h4 className="text-lg font-bold mb-6">{t('patientHome.technicalSupport')}</h4>
               <ul className="space-y-3 text-gray-400">
                 <li className="flex items-center">
-                  <span className={`${isArabic ? 'ml-2' : 'mr-2'}`}>📧</span>
-                  nadasobhy367@gmail.com
-                </li>
-                <li className="flex items-center">
-                  <span className={`${isArabic ? 'ml-2' : 'mr-2'}`}>📞</span>
-                  +20 122 568 1935
-                </li>
-                <li className="flex items-center">
                   <span className={`${isArabic ? 'ml-2' : 'mr-2'}`}>🕒</span>
                   {t('patientHome.supportHours')}
                 </li>

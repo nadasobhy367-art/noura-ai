@@ -502,12 +502,6 @@ const LoginPage = () => {
                 </div>
               </div>
 
-              {/* Support */}
-              <div className={`text-center text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                <p className="font-medium mb-1">{t('login.needHelp')}</p>
-                <p>Email: support@noura-ai.com</p>
-                <p>Phone: +20 100 000 0000</p>
-              </div>
 
               {/* Dev reset */}
               {process.env.NODE_ENV === 'development' && (
