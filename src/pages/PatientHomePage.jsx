@@ -410,11 +410,11 @@ const PatientHomePage = () => {
               <ul className="space-y-3 text-gray-400">
                 <li className="flex items-center">
                   <span className={`${isArabic ? 'ml-2' : 'mr-2'}`}>📧</span>
-                  support@noura-ai.com
+                  nadasobhy367@gmail.com
                 </li>
                 <li className="flex items-center">
                   <span className={`${isArabic ? 'ml-2' : 'mr-2'}`}>📞</span>
-                  +20 100 000 0000
+                  +20 122 568 1935
                 </li>
                 <li className="flex items-center">
                   <span className={`${isArabic ? 'ml-2' : 'mr-2'}`}>🕒</span>

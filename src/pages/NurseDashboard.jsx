@@ -710,7 +710,7 @@ const NurseDashboard = () => {
             © 2026 Noura AI Nurse Dashboard. Medical Support System.
           </p>
           <p className="text-gray-500 text-xs mt-2">
-            For urgent patient inquiries: +20 100 000 0000 • Nurse support line available
+            For urgent patient inquiries: +20 122 568 1935 • Nurse support line available
           </p>
           <div className="mt-4 flex justify-center space-x-4">
             <span className="text-xs text-gray-500">📨 Notification Access</span>

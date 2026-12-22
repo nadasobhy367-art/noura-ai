@@ -27,8 +27,8 @@ const ForgotPasswordPage = () => {
       setLoading(false);
       setMessage(
         isArabic
-          ? `مفيش خدمة إرسال إيميل في النسخة دي، فمفيش رسالة اتبعتت لـ ${email}. للاستفسار: support@noura-ai.com`
-          : `This build has no email service, so no reset link was sent to ${email}. For help, contact support@noura-ai.com`
+          ? `مفيش خدمة إرسال إيميل في النسخة دي، فمفيش رسالة اتبعتت لـ ${email}. للاستفسار: nadasobhy367@gmail.com`
+          : `This build has no email service, so no reset link was sent to ${email}. For help, contact nadasobhy367@gmail.com`
       );
       setEmail('');
     }, 800);
@@ -49,8 +49,8 @@ const ForgotPasswordPage = () => {
           {/* This build has no email service, so say so before the visitor types anything. */}
           <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
             {isArabic
-              ? 'النسخة دي مفيهاش خدمة إرسال إيميل، فمفيش رابط إعادة تعيين بيتبعت. للاستفسار: support@noura-ai.com'
-              : 'This build has no email service, so no reset link is sent. For help, contact support@noura-ai.com'}
+              ? 'النسخة دي مفيهاش خدمة إرسال إيميل، فمفيش رابط إعادة تعيين بيتبعت. للاستفسار: nadasobhy367@gmail.com'
+              : 'This build has no email service, so no reset link is sent. For help, contact nadasobhy367@gmail.com'}
           </div>
 
           {error && (

@@ -1507,7 +1507,7 @@ const DoctorDashboard = () => {
             © 2026 Noura AI Doctor Dashboard. Medical data protected under HIPAA regulations.
           </p>
           <p className="text-gray-500 text-xs mt-2">
-            For urgent medical inquiries: +20 100 000 0000 • Emergency contact available 24/7
+            For urgent medical inquiries: +20 122 568 1935 • Emergency contact available 24/7
           </p>
           <div className="mt-4 flex justify-center space-x-4">
             <span className="text-xs text-gray-500">AES-256 Encryption</span>
