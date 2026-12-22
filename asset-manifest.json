@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/noura-ai/static/css/main.9af08f90.css",
+    "main.js": "/noura-ai/static/js/main.c4d4c880.js",
+    "static/js/82.e51d50b0.chunk.js": "/noura-ai/static/js/82.e51d50b0.chunk.js",
+    "static/js/239.6b7b6992.chunk.js": "/noura-ai/static/js/239.6b7b6992.chunk.js",
+    "index.html": "/noura-ai/index.html"
+  },
+  "entrypoints": [
+    "static/css/main.9af08f90.css",
+    "static/js/main.c4d4c880.js"
+  ]
+}
