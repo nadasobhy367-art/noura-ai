@@ -316,7 +316,7 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-0 sm:space-x-4">
               <div className="hidden md:block text-sm text-gray-600">
                 <span className="font-medium">Admin Privileges:</span> Full System Access
               </div>
@@ -459,7 +459,7 @@ const AdminDashboard = () => {
         {/* Tabs Navigation */}
         <div className="mb-8">
           <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 overflow-x-auto">
+            <nav className="flex flex-wrap gap-x-6 gap-y-1 overflow-x-auto sm:flex-nowrap sm:gap-x-8">
               <button
                 onClick={() => setActiveTab('requests')}
                 className={`py-3 px-1 font-medium text-sm border-b-2 transition-colors whitespace-nowrap ${
