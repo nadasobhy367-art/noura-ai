@@ -486,8 +486,8 @@ const PatientDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="container mx-auto px-4 py-4">
+      <header className="bg-white shadow-sm border-b border-gray-200 pt-14 md:pt-0">
+        <div className="container mx-auto px-4 py-4 md:pr-60">
           <div className="flex flex-col md:flex-row md:items-center justify-between">
             <div className="flex items-center space-x-3 mb-4 md:mb-0">
               <div className="w-10 h-10 bg-white rounded-lg border border-blue-100 shadow-sm flex items-center justify-center">

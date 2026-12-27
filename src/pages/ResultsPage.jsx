@@ -7,7 +7,8 @@ import { deriveRiskAssessment } from '../utils/riskAssessment';
 import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
 import DemoNotice from '../components/DemoNotice';
-import { isDemoMode } from '../utils/demoData';
+import ImagingPanel from '../components/ImagingPanel';
+import { isDemoMode, getDemoStudy } from '../utils/demoData';
 
 const ResultsPage = () => {
   const navigate = useNavigate();
@@ -99,11 +100,14 @@ const ResultsPage = () => {
             deriveRiskAssessment(currentScan);
 
           // Generate AI result based on scan data
+          const study = getDemoStudy(currentScan.id);
           setAiResult({
             id: `SCAN-${currentScan.id}`,
             scanId: currentScan.id,
-            patientName: currentPatient?.name || userName,
-            patientId: currentPatient?.patientId || userId,
+            // The report is about the patient on the scan, not the person
+            // reading it: a doctor's own name and ID must never land here.
+            patientName: study?.patientName || currentPatient?.name || userName,
+            patientId: study?.patientId || currentPatient?.patientId || userId,
             scanDate: currentScan.date,
             scanType: currentScan.scanType,
             uploadDate: currentScan.date,
@@ -194,10 +198,10 @@ const ResultsPage = () => {
             patientId: userId,
             scanDate: new Date().toISOString().split('T')[0],
             scanType: 'Medical Scan',
-            detection: 'No suspicious pattern detected',
-            confidence: 98.7,
-            riskLevel: 'Low',
-            riskScore: 12,
+            detection: 'No scan selected',
+            confidence: null,
+            riskLevel: 'Unknown',
+            riskScore: null,
             findings: [],
             metrics: {
               density: 'Moderate tissue variation',
@@ -418,8 +422,8 @@ const ResultsPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-blue-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="container mx-auto px-4 py-4">
+      <header className="bg-white shadow-sm border-b border-gray-200 pt-14 md:pt-0">
+        <div className="container mx-auto px-4 py-4 md:pr-60">
           <div className="flex flex-col md:flex-row md:items-center justify-between">
             <div className="flex items-center space-x-3 mb-4 md:mb-0">
               <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
@@ -428,8 +432,12 @@ const ResultsPage = () => {
               <div>
                 <h1 className="text-xl font-bold text-gray-900">AI Analysis Results</h1>
                 <p className="text-xs text-gray-500">
-                  Scan ID: {scanData?.id ? `SCAN-${scanData.id}` : aiResult?.id || 'N/A'} •
-                  {userRole === 'doctor' && userSpecialty && ` ${userSpecialty}`}
+                  {aiResult?.patientName || 'N/A'} • Patient ID: {aiResult?.patientId || 'N/A'}
+                </p>
+                <p className="text-[11px] text-gray-400">
+                  Scan ID: {scanData?.id ? `SCAN-${scanData.id}` : aiResult?.id || 'N/A'}
+                  {aiResult?.scanDate ? ` • Study date: ${formatDate(aiResult.scanDate)}` : ''}
+                  {userRole === 'doctor' && userSpecialty ? ` • Reading: ${userSpecialty}` : ''}
                 </p>
               </div>
             </div>
@@ -498,7 +506,10 @@ const ResultsPage = () => {
                       Scan Type: {aiResult?.scanType || 'N/A'}
                     </span>
                     <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      Model Confidence: {aiResult?.confidence || '0'}%
+                      {isDemoMode() ? 'Sample confidence' : 'Model confidence'}:{' '}
+                      {aiResult?.confidence === null || aiResult?.confidence === undefined
+                        ? '—'
+                        : `${aiResult.confidence}%`}
                     </span>
                     <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
                       Preliminary Result: {aiResult?.detection || 'N/A'}
@@ -506,8 +517,14 @@ const ResultsPage = () => {
                   </div>
                 </div>
                 <div className="mt-6 md:mt-0 text-center">
-                  <div className="text-4xl font-bold mb-2">{aiResult?.confidence || '0'}%</div>
-                  <p className="text-sm text-blue-100">Model Confidence Score</p>
+                  <div className="text-4xl font-bold mb-2">
+                    {aiResult?.confidence === null || aiResult?.confidence === undefined
+                      ? '—'
+                      : `${aiResult.confidence}%`}
+                  </div>
+                  <p className="text-sm text-blue-100">
+                    {isDemoMode() ? 'Sample confidence (not model output)' : 'Model Confidence Score'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -537,6 +554,14 @@ const ResultsPage = () => {
             >
               {/* Main Analysis */}
               <div className="p-8">
+                {/* The study itself: image, marked region, study facts */}
+                <ImagingPanel
+                  scanId={aiResult.scanId}
+                  fallbackPatientName={aiResult.patientName}
+                  fallbackPatientId={aiResult.patientId}
+                  fallbackDate={formatDate(aiResult.scanDate || '')}
+                />
+
                 {/* Summary Cards */}
                 <div className="grid md:grid-cols-3 gap-6 mb-10">
                   {/* Detection Result */}
@@ -581,20 +606,29 @@ const ResultsPage = () => {
                         <span className="text-white text-xl">🎯</span>
                       </div>
                       <div>
-                        <h3 className="font-bold text-gray-900">Model Confidence</h3>
+                        <h3 className="font-bold text-gray-900">
+                          {isDemoMode() ? 'Sample confidence' : 'Model Confidence'}
+                        </h3>
                         <p
                           className={`text-2xl font-bold ${getConfidenceColor(aiResult.confidence)}`}
                         >
-                          {aiResult.confidence}%
+                          {aiResult.confidence === null || aiResult.confidence === undefined
+                            ? '—'
+                            : `${aiResult.confidence}%`}
                         </p>
                       </div>
                     </div>
                     <div className="w-full bg-blue-100 rounded-full h-2">
                       <div
                         className="bg-blue-500 h-2 rounded-full"
-                        style={{ width: `${aiResult.confidence}%` }}
+                        style={{ width: `${Number(aiResult.confidence) || 0}%` }}
                       ></div>
                     </div>
+                    <p className="mt-2 text-[11px] text-blue-900/70">
+                      {isDemoMode()
+                        ? 'Sample value from the demo data set. Not model output.'
+                        : 'Produced by the detection model for this image.'}
+                    </p>
                   </div>
 
                   {/* Risk Assessment */}
@@ -612,7 +646,7 @@ const ResultsPage = () => {
                             {aiResult.riskLevel} Risk
                           </span>
                           <span className="ml-2 text-gray-700">
-                            Score: {aiResult.riskScore}/100
+                            Score: {aiResult.riskScore === null ? '—' : `${aiResult.riskScore}/100`}
                           </span>
                         </div>
                       </div>
@@ -620,9 +654,14 @@ const ResultsPage = () => {
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className="bg-green-500 h-2 rounded-full"
-                        style={{ width: `${100 - aiResult.riskScore}%` }}
+                        style={{ width: `${100 - (Number(aiResult.riskScore) || 0)}%` }}
                       ></div>
                     </div>
+                    <p className="mt-2 text-[11px] text-gray-600">
+                      {isDemoMode()
+                        ? 'Derived from the sample result by utils/riskAssessment.js.'
+                        : 'Derived from the model result by utils/riskAssessment.js.'}
+                    </p>
                   </div>
                 </div>
 
