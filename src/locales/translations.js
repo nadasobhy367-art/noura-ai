@@ -75,7 +75,7 @@ export const translations = {
       rememberPassword: 'Remember your password?',
       securityNote: 'Security Note: For your protection, password reset links expire in 1 hour.',
       spamNote: "If you don't receive an email, check your spam folder.",
-      footer: 'Medical Security System • HIPAA Compliant',
+      footer: 'Medical Security System • Research prototype',
       validation: {
         enterEmail: 'Please enter your email address',
         sent: 'Password reset instructions have been sent to {email}',
@@ -149,8 +149,8 @@ export const translations = {
       ],
       securityFeatures: [
         'AES-256 Encryption',
-        'HIPAA Compliant',
-        'Secure Servers',
+        'Role-Based Access',
+        'Sample Data Only',
         'Private & Confidential',
       ],
       stats: [
@@ -246,7 +246,7 @@ export const translations = {
       rememberPassword: 'هل تتذكر كلمة المرور؟',
       securityNote: 'ملاحظة أمنية: رابط إعادة تعيين كلمة المرور ينتهي خلال ساعة واحدة.',
       spamNote: 'إذا لم تصلك رسالة البريد، تحقق من مجلد الرسائل غير المرغوب فيها.',
-      footer: 'نظام أمان طبي • متوافق مع HIPAA',
+      footer: 'نظام أمان طبي • نموذج بحثي',
       validation: {
         enterEmail: 'من فضلك أدخل البريد الإلكتروني',
         sent: 'تم إرسال تعليمات إعادة تعيين كلمة المرور إلى {email}',
@@ -315,7 +315,7 @@ export const translations = {
         { icon: '💬', title: 'الرسائل', description: 'تواصل مع طبيبك' },
         { icon: '⚙️', title: 'الإعدادات', description: 'الحساب والأمان' },
       ],
-      securityFeatures: ['تشفير AES-256', 'متوافق مع HIPAA', 'خوادم آمنة', 'خصوصية وسرية'],
+      securityFeatures: ['تشفير AES-256', 'صلاحيات حسب الدور', 'بيانات تجريبية فقط', 'خصوصية وسرية'],
       stats: [
         { value: '98.7%', title: 'دقة الذكاء', description: 'معدل كشف مرتفع' },
         { value: '15-30 ثانية', title: 'زمن التحليل', description: 'نتائج أولية سريعة' },
