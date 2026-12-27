@@ -956,5 +956,34 @@ export const DEMO_STUDIES = {
   },
 };
 
+/**
+ * The doctor's worklist: one row per sample study, with the facts a worklist
+ * shows (modality, body part, study date, status, who it is assigned to).
+ * Front-end only: every value comes from the sample data above.
+ */
+export const getDemoWorklist = () =>
+  DEMO_SCANS.map(scan => {
+    const study = DEMO_STUDIES[String(scan.id)] || null;
+    const patient = DEMO_PATIENTS.find(item => item.patientId === scan.patientId) || null;
+    return {
+      scanId: scan.id,
+      patientName: study?.patientName || patient?.name || 'Sample patient',
+      patientId: scan.patientId,
+      modality: study?.modality || 'Imaging',
+      modalityAr: study?.modalityAr || 'أشعة',
+      bodyPart: study?.bodyPart || '—',
+      bodyPartAr: study?.bodyPartAr || '—',
+      laterality: study?.laterality || '—',
+      lateralityAr: study?.lateralityAr || '—',
+      view: study?.view || '—',
+      viewAr: study?.viewAr || '—',
+      studyDate: study?.studyDate || scan.date,
+      status: scan.doctorReview ? 'reviewed' : 'awaiting',
+      assignedTo: patient?.assignedDoctorName || 'Unassigned',
+      confidence: scan.confidence,
+      result: scan.result,
+    };
+  }).sort((a, b) => (a.studyDate < b.studyDate ? 1 : -1));
+
 export const getDemoStudy = scanId =>
   scanId === null || scanId === undefined ? null : DEMO_STUDIES[String(scanId)] || null;
