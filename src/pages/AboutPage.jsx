@@ -366,7 +366,46 @@ const AboutPage = () => {
             <Layers size={20} className="text-blue-600 dark:text-blue-400" />
             {c.modelsTitle}
           </h2>
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          {/* Phones: one card per model, so the mAP numbers are not off-screen */}
+          <div className="space-y-3 md:hidden">
+            {MODELS.map(m => {
+              const label = isArabic ? m.ar : m.en;
+              return (
+                <div
+                  key={m.key}
+                  className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-base font-bold text-gray-900 dark:text-white">{label.name}</p>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{label.modality}</span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.images}</dt>
+                      <dd className="font-mono text-gray-800 dark:text-gray-200">{label.images}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.map50}</dt>
+                      <dd className="font-mono font-semibold text-gray-900 dark:text-white">{m.map50}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.precision}</dt>
+                      <dd className="font-mono text-gray-800 dark:text-gray-200">{m.precision}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.recall}</dt>
+                      <dd className="font-mono text-gray-800 dark:text-gray-200">{m.recall}</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-3 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                    {c.classes}: {label.classes}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 md:block">
             <table className="w-full min-w-[720px] border-collapse text-sm">
               <thead>
                 <tr className="bg-gray-50 text-start text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-900 dark:text-gray-400">
