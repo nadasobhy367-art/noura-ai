@@ -106,7 +106,7 @@ export const translations = {
       needHelpDescription: 'Contact our support team for any questions about using the system.',
       quickLinks: 'Quick Links',
       technicalSupport: 'Technical Support',
-      supportHours: 'Sat - Thu: 9 AM - 5 PM',
+      supportHours: 'Sample build: no support line',
       footerDescription1: 'Advanced AI-powered platform for early cancer detection',
       footerDescription2: 'Secure, accurate, and confidential.',
       rights: '© 2026 Noura AI System. Graduation Project - All rights reserved.',
@@ -129,7 +129,7 @@ export const translations = {
         {
           title: 'AI Analysis',
           description:
-            'Our AI analyzes your scan with 98.7% accuracy, providing instant preliminary results.',
+            'The full application sends your scan to the detection models and shows the marked regions with their scores. This published build runs on sample records only.',
           icon: '🤖',
           color: 'from-blue-500 to-blue-600',
         },
@@ -155,12 +155,12 @@ export const translations = {
       ],
       stats: [
         {
-          value: '98.7%',
-          title: 'AI Decision Support',
-          description: 'Supports clinician review',
+          value: 'Sample',
+          title: 'AI decision support',
+          description: 'Demo records, not a diagnosis',
         },
-        { value: '15-30 sec', title: 'Analysis Time', description: 'Rapid preliminary results' },
-        { value: '24/7', title: 'Doctor Support', description: 'Professional consultation' },
+        { value: 'Demo', title: 'Analysis time', description: 'No model runs in this build' },
+        { value: 'Demo', title: 'Doctor support', description: 'Sample data only' },
       ],
       footerLinks: {
         howItWorks: 'How It Works',
@@ -277,7 +277,7 @@ export const translations = {
       needHelpDescription: 'تواصل مع فريق الدعم إذا كان لديك أي سؤال حول استخدام النظام.',
       quickLinks: 'روابط سريعة',
       technicalSupport: 'الدعم الفني',
-      supportHours: 'السبت إلى الخميس: 9 ص - 5 م',
+      supportHours: 'نسخة تجريبية: مفيش خط دعم',
       footerDescription1: 'منصة متقدمة مدعومة بالذكاء الاصطناعي للاكتشاف المبكر للسرطان',
       footerDescription2: 'آمنة ودقيقة وسرية بالكامل.',
       rights: '© 2026 نظام نورا AI. مشروع تخرج - جميع الحقوق محفوظة.',
@@ -298,7 +298,7 @@ export const translations = {
         },
         {
           title: 'تحليل ذكي',
-          description: 'يقوم الذكاء الاصطناعي بتحليل الفحص بدقة 98.7% ويقدم نتيجة أولية بشكل فوري.',
+          description: 'التطبيق الكامل بيبعت الفحص لموديلات الكشف وبيوضح المناطق المحددة مع درجاتها. النسخة المنشورة دي بتشتغل على بيانات تجريبية بس.',
           icon: '🤖',
           color: 'from-blue-500 to-blue-600',
         },
@@ -317,9 +317,9 @@ export const translations = {
       ],
       securityFeatures: ['تشفير AES-256', 'صلاحيات حسب الدور', 'بيانات تجريبية فقط', 'خصوصية وسرية'],
       stats: [
-        { value: '98.7%', title: 'دقة الذكاء', description: 'معدل كشف مرتفع' },
-        { value: '15-30 ثانية', title: 'زمن التحليل', description: 'نتائج أولية سريعة' },
-        { value: '24/7', title: 'دعم الأطباء', description: 'استشارة مهنية مستمرة' },
+        { value: 'تجريبي', title: 'دعم القرار بالذكاء', description: 'بيانات عرض، مش تشخيص' },
+        { value: 'تجريبي', title: 'زمن التحليل', description: 'مفيش موديل بيشتغل في النسخة دي' },
+        { value: 'تجريبي', title: 'دعم الأطباء', description: 'بيانات تجريبية فقط' },
       ],
       footerLinks: {
         howItWorks: 'كيف يعمل',
