@@ -778,23 +778,14 @@ const SRC_DEMO = 'Sample value in the demo data set';
 const SRC_DEMO_AR = 'قيمة تجريبية من ملف البيانات';
 const SRC_ROI = 'Coordinates of the marked box in the demo data set';
 const SRC_ROI_AR = 'إحداثيات المربع المحدد في ملف البيانات';
-const SRC_RISK = 'Derived from the sample result by riskAssessment.js';
-const SRC_RISK_AR = 'محسوبة من النتيجة التجريبية في riskAssessment.js';
 
-const sampleValues = ({ confidence, risk, lesion, box }) => [
+const sampleValues = ({ confidence, lesion, box }) => [
   {
     what: 'Detection confidence',
     whatAr: 'ثقة الكشف',
     value: `${confidence}%`,
     source: SRC_DEMO,
     sourceAr: SRC_DEMO_AR,
-  },
-  {
-    what: 'Risk score',
-    whatAr: 'درجة الخطورة',
-    value: `${risk}/100`,
-    source: SRC_RISK,
-    sourceAr: SRC_RISK_AR,
   },
   {
     what: 'Lesion size',
@@ -834,7 +825,6 @@ export const DEMO_STUDIES = {
     roi: { x: 58.6, y: 28.9, w: 13.3, h: 13.7 },
     sampleValues: sampleValues({
       confidence: 88,
-      risk: 24,
       lesion: '14 mm',
       box: '68 × 70 px',
     }),
@@ -860,7 +850,6 @@ export const DEMO_STUDIES = {
     roi: { x: 35.2, y: 37.1, w: 7.8, h: 7.8 },
     sampleValues: sampleValues({
       confidence: 71,
-      risk: 46,
       lesion: '9 mm nodule',
       box: '40 × 40 px',
     }),
@@ -886,7 +875,6 @@ export const DEMO_STUDIES = {
     roi: { x: 58.6, y: 28.9, w: 13.3, h: 13.7 },
     sampleValues: sampleValues({
       confidence: 63,
-      risk: 18,
       lesion: '6 mm',
       box: '68 × 70 px',
     }),
@@ -912,7 +900,6 @@ export const DEMO_STUDIES = {
     roi: { x: 58.6, y: 28.9, w: 13.3, h: 13.7 },
     sampleValues: sampleValues({
       confidence: 68,
-      risk: 52,
       lesion: '17 mm',
       box: '68 × 70 px',
     }),
@@ -938,7 +925,6 @@ export const DEMO_STUDIES = {
     roi: { x: 42.2, y: 36.3, w: 25.8, h: 25.8 },
     sampleValues: sampleValues({
       confidence: 91,
-      risk: 21,
       lesion: '11 mm',
       box: '132 × 132 px',
     }),
@@ -964,7 +950,6 @@ export const DEMO_STUDIES = {
     roi: { x: 52.0, y: 31.6, w: 13.6, h: 14.5 },
     sampleValues: sampleValues({
       confidence: 84,
-      risk: 38,
       lesion: '22 mm',
       box: '70 × 74 px',
     }),
