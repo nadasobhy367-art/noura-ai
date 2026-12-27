@@ -557,18 +557,10 @@ const PatientDashboard = () => {
                   Patient ID: {patientData?.patientId || user.id} | Last updated:{' '}
                   {formatDate(new Date().toISOString())}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                    AES-256 Encrypted
-                  </span>
-                  <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                    HIPAA Compliant
-                  </span>
-                  <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                    AI-Powered Insights
-                  </span>
-                  <span className="px-3 py-1 bg-white/20 rounded-full text-sm">🔒 Secure</span>
-                </div>
+                <p className="mt-4 max-w-xl text-sm text-blue-50">
+                  Research prototype. Not for clinical use and not a medical device. Every record
+                  here is sample data.
+                </p>
               </div>
               <div className="mt-6 md:mt-0 text-center">
                 <div className="text-4xl font-bold">
@@ -581,6 +573,20 @@ const PatientDashboard = () => {
                 >
                   View All Scans
                 </button>
+                <div className="mt-2 flex justify-center gap-2 text-sm">
+                  <button
+                    onClick={() => navigate('/messages')}
+                    className="rounded-lg bg-white/20 px-3 py-1 hover:bg-white/30"
+                  >
+                    Messages
+                  </button>
+                  <button
+                    onClick={() => navigate('/appointments')}
+                    className="rounded-lg bg-white/20 px-3 py-1 hover:bg-white/30"
+                  >
+                    Appointments
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1520,11 +1526,11 @@ const PatientDashboard = () => {
             © 2026 Noura AI Patient Dashboard. All medical data is encrypted and protected.
           </p>
           <div className="mt-4 flex justify-center space-x-4">
-            <span className="text-xs text-gray-500">AES-256 Encryption</span>
+            <span className="text-xs text-gray-500">Research prototype, not a medical device</span>
             <span className="text-xs text-gray-500">•</span>
-            <span className="text-xs text-gray-500">HIPAA Compliant</span>
+            <span className="text-xs text-gray-500">Sample data</span>
             <span className="text-xs text-gray-500">•</span>
-            <span className="text-xs text-gray-500">Secure Cloud Storage</span>
+            <span className="text-xs text-gray-500">Front-end demo</span>
           </div>
         </div>
       </footer>

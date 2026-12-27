@@ -16,7 +16,14 @@ const MessagesPage = () => {
   const [subject, setSubject] = useState('');
 
   // User info
-  const userName = sessionStorage.getItem('userName') || 'User';
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('secure_user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+  const userName = currentUser?.name || sessionStorage.getItem('userName') || 'Mariam Adel';
   // const userRole = sessionStorage.getItem('userRole') || 'patient';
   const userId = sessionStorage.getItem('userId') || 'PT-0000';
 
@@ -29,42 +36,32 @@ const MessagesPage = () => {
         {
           id: 1,
           participantId: 'DR-2026-001',
-          participantName: 'د. أحمد محمود',
+          participantName: 'Dr. Salma Adel',
           role: 'doctor',
-          lastMessage: 'Your scan results look normal. Continue routine screening.',
-          timestamp: '2026-03-27 14:30:00',
+          lastMessage: 'Your November screening is reviewed. This is sample demo data.',
+          timestamp: '2026-12-18 10:15:00',
           unread: false,
-          avatar: '👨‍⚕️',
+          avatar: '🩺',
         },
         {
           id: 2,
           participantId: 'NU-2026-001',
-          participantName: 'ممرضة سارة',
+          participantName: 'Hana Youssef',
           role: 'nurse',
-          lastMessage: 'Your results are ready. Please check your dashboard.',
-          timestamp: '2026-03-27 13:45:00',
+          lastMessage: 'Your results are ready. Please check your dashboard. (sample)',
+          timestamp: '2026-12-17 13:45:00',
           unread: true,
           avatar: '💉',
         },
         {
           id: 3,
-          participantId: 'PT-2026-002',
-          participantName: 'مريم حسين',
-          role: 'patient',
-          lastMessage: 'Thank you for the information, doctor.',
-          timestamp: '2026-03-27 12:20:00',
+          participantId: 'DR-2026-002',
+          participantName: 'Dr. Karim Fahmy',
+          role: 'doctor',
+          lastMessage: 'Second opinion requested on the December screening. (sample)',
+          timestamp: '2026-12-15 09:20:00',
           unread: false,
-          avatar: '👤',
-        },
-        {
-          id: 4,
-          participantId: 'AD-2026-001',
-          participantName: 'مدير النظام',
-          role: 'admin',
-          lastMessage: 'System maintenance scheduled for tonight.',
-          timestamp: '2026-03-27 11:15:00',
-          unread: false,
-          avatar: '👑',
+          avatar: '👨‍⚕️',
         },
       ];
 
@@ -323,13 +320,15 @@ const MessagesPage = () => {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Secure Messages</h1>
-                <p className="text-xs text-gray-500">Encrypted medical communication</p>
+                <p className="text-xs text-gray-500">
+                  Sample conversations in the demo build. Nothing here is sent anywhere.
+                </p>
               </div>
             </div>
 
             <div className="flex items-center space-x-4">
               <div className="hidden md:block text-sm text-gray-600">
-                <span className="font-medium">Security:</span> End-to-End Encrypted
+                <span className="font-medium">Demo:</span> sample conversations
               </div>
               <button
                 onClick={() => navigate(-1)}

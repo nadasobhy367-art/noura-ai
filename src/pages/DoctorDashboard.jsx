@@ -139,8 +139,24 @@ const DoctorDashboard = () => {
           priority: p.aiConfidence < 70 ? 'urgent' : 'high',
         }));
 
-      setPendingAnalyses(mockPendingAnalyses);
-      setWorklist(isDemoMode() ? getDemoWorklist() : []);
+      // Pending AI Reviews reads the same worklist the landing view shows, so
+      // the tab and the list cannot drift apart.
+      const worklistRows = isDemoMode() ? getDemoWorklist() : [];
+      setWorklist(worklistRows);
+      const pendingFromWorklist = worklistRows
+        .filter(row => row.status === 'awaiting')
+        .map(row => ({
+          id: row.scanId,
+          scanId: row.scanId,
+          patientName: row.patientName,
+          patientId: row.patientId,
+          scanDate: row.studyDate,
+          scanType: row.modality,
+          aiConfidence: row.confidence,
+          aiRecommendation: 'Sample study awaiting clinician review',
+          priority: row.confidence < 70 ? 'urgent' : 'high',
+        }));
+      setPendingAnalyses(pendingFromWorklist.length ? pendingFromWorklist : mockPendingAnalyses);
 
       // جيب طلبات الوصول
       const requests = await getDoctorAccessRequests(doctor.id);
@@ -407,7 +423,10 @@ const DoctorDashboard = () => {
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Doctor Dashboard</h1>
                 <p className="text-xs text-gray-500">
-                  Dr. {doctor.name} | {doctor.department}
+                  {String(doctor.name).startsWith('Dr.') || String(doctor.name).startsWith('د.')
+                    ? doctor.name
+                    : `Dr. ${doctor.name}`}{' '}
+                  | {doctor.department}
                 </p>
               </div>
             </div>
@@ -444,11 +463,13 @@ const DoctorDashboard = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold mb-2">
-                  {doctor.specialtyIcon} {doctor.specialtyName} Department
+                  {doctor.specialtyIcon}{' '}
+                  {isArabic ? `قسم ${doctor.specialtyName}` : `${doctor.specialtyName} Department`}
                 </h2>
                 <p className="text-blue-100">
-                  {myPatients.length} assigned patients • {allPatients.length} total patients in
-                  system
+                  {isArabic
+                    ? `${myPatients.length} مريض مسند • ${allPatients.length} إجمالي المرضى في النظام`
+                    : `${myPatients.length} assigned patients • ${allPatients.length} total patients in system`}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
@@ -458,7 +479,7 @@ const DoctorDashboard = () => {
                     Request System Enabled
                   </span>
                   <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                    HIPAA Compliant
+                    Research prototype
                   </span>
                 </div>
               </div>
@@ -1508,14 +1529,6 @@ const DoctorDashboard = () => {
                           </span>
                         </div>
                       )}
-                      {patientDetails.medicalInfo.ageGroup && (
-                        <div className="flex justify-between py-2">
-                          <span className="text-gray-600 font-medium">Age Group:</span>
-                          <span className="text-gray-900">
-                            {patientDetails.medicalInfo.ageGroup}
-                          </span>
-                        </div>
-                      )}
                     </div>
                   ) : (
                     <p className="text-gray-700">
@@ -1684,7 +1697,8 @@ const DoctorDashboard = () => {
       <footer className="bg-gray-900 text-white py-8 mt-12">
         <div className="container mx-auto px-4 text-center">
           <p className="text-gray-400 text-sm">
-            © 2026 Noura AI Doctor Dashboard. Medical data protected under HIPAA regulations.
+            © 2026 NOURA AI — research prototype, not for clinical use. Every record in this demo
+            is sample data.
           </p>
           <div className="mt-4 flex justify-center space-x-4">
             <span className="text-xs text-gray-500">AES-256 Encryption</span>

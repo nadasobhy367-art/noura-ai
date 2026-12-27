@@ -4,9 +4,11 @@ import { secureGetItem, secureClearAll } from '../utils/securityUtils';
 import { endCurrentSession } from '../utils/analyticsService';
 import { getAllPatients, getPatientScans } from '../utils/dataStore';
 import { logger } from '../utils/logger';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const NurseDashboard = () => {
   const navigate = useNavigate();
+  const { isArabic } = useLanguage();
   const [activeTab, setActiveTab] = useState('notifications');
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -207,7 +209,8 @@ const NurseDashboard = () => {
 
             <div className="flex items-center space-x-4">
               <div className="hidden md:block text-sm text-gray-600">
-                <span className="font-medium">Role:</span> Patient Support & Notifications
+                <span className="font-medium">{isArabic ? 'الدور:' : 'Role:'}</span>{' '}
+                {isArabic ? 'دعم المرضى والتنبيهات' : 'Patient Support & Notifications'}
               </div>
               <button
                 onClick={() => navigate('/upload')}

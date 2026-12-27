@@ -9,10 +9,12 @@ import { logAuditEvent } from '../utils/analyticsService';
 import DemoNotice from '../components/DemoNotice';
 import ImagingPanel from '../components/ImagingPanel';
 import { isDemoMode, getDemoStudy } from '../utils/demoData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const ResultsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isArabic } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [aiResult, setAiResult] = useState(null);
@@ -225,7 +227,7 @@ const ResultsPage = () => {
   // ==================== FORMATTING FUNCTIONS ====================
   const formatDate = dateString => {
     try {
-      return new Date(dateString).toLocaleDateString('en-US', {
+      return new Date(dateString).toLocaleDateString(isArabic ? 'ar-EG-u-nu-latn' : 'en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -432,12 +434,18 @@ const ResultsPage = () => {
               <div>
                 <h1 className="text-xl font-bold text-gray-900">AI Analysis Results</h1>
                 <p className="text-xs text-gray-500">
-                  {aiResult?.patientName || 'N/A'} • Patient ID: {aiResult?.patientId || 'N/A'}
+                  {aiResult?.patientName || 'N/A'} • {isArabic ? 'رقم المريض' : 'Patient ID'}:{' '}
+                  {aiResult?.patientId || 'N/A'}
                 </p>
                 <p className="text-[11px] text-gray-400">
-                  Scan ID: {scanData?.id ? `SCAN-${scanData.id}` : aiResult?.id || 'N/A'}
-                  {aiResult?.scanDate ? ` • Study date: ${formatDate(aiResult.scanDate)}` : ''}
-                  {userRole === 'doctor' && userSpecialty ? ` • Reading: ${userSpecialty}` : ''}
+                  {isArabic ? 'رقم الفحص' : 'Scan ID'}:{' '}
+                  {scanData?.id ? `SCAN-${scanData.id}` : aiResult?.id || 'N/A'}
+                  {aiResult?.scanDate
+                    ? ` • ${isArabic ? 'تاريخ الفحص' : 'Study date'}: ${formatDate(aiResult.scanDate)}`
+                    : ''}
+                  {userRole === 'doctor' && userSpecialty
+                    ? ` • ${isArabic ? 'القارئ' : 'Reading'}: ${userSpecialty}`
+                    : ''}
                 </p>
               </div>
             </div>
@@ -498,21 +506,29 @@ const ResultsPage = () => {
                 <div>
                   <h2 className="text-2xl font-bold mb-2">Preliminary AI Analysis Report</h2>
                   <p className="text-blue-100">
-                    {aiResult?.patientName || 'N/A'} • ID: {aiResult?.patientId || 'N/A'} •{' '}
-                    {formatDate(aiResult?.scanDate || '')}
+                    {aiResult?.patientName || 'N/A'} • {isArabic ? 'رقم المريض' : 'ID'}:{' '}
+                    {aiResult?.patientId || 'N/A'} • {formatDate(aiResult?.scanDate || '')}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      Scan Type: {aiResult?.scanType || 'N/A'}
+                      {isArabic ? 'نوع الفحص' : 'Scan Type'}: {aiResult?.scanType || 'N/A'}
                     </span>
                     <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      {isDemoMode() ? 'Sample confidence' : 'Model confidence'}:{' '}
+                      {isDemoMode()
+                        ? isArabic
+                          ? 'ثقة تجريبية'
+                          : 'Sample confidence'
+                        : isArabic
+                          ? 'ثقة الموديل'
+                          : 'Model confidence'}
+                      :{' '}
                       {aiResult?.confidence === null || aiResult?.confidence === undefined
                         ? '—'
                         : `${aiResult.confidence}%`}
                     </span>
                     <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      Preliminary Result: {aiResult?.detection || 'N/A'}
+                      {isArabic ? 'النتيجة الأولية' : 'Preliminary Result'}:{' '}
+                      {aiResult?.detection || 'N/A'}
                     </span>
                   </div>
                 </div>

@@ -328,13 +328,6 @@ const AdminDashboard = () => {
                 Analytics
               </button>
               <button
-                onClick={() => navigate('/recognition-dashboard')}
-                className="px-3 py-1.5 text-sm bg-cyan-50 text-cyan-700 rounded-lg hover:bg-cyan-100 border border-cyan-200"
-                title="Open Recognition Dashboard"
-              >
-                Recognition
-              </button>
-              <button
                 onClick={() => navigate('/audit-logs')}
                 className="px-3 py-1.5 text-sm bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 border border-indigo-200"
                 title="Open Audit Logs"
