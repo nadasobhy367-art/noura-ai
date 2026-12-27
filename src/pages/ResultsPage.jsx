@@ -8,7 +8,7 @@ import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
 import DemoNotice from '../components/DemoNotice';
 import ImagingPanel from '../components/ImagingPanel';
-import { isDemoMode, getDemoStudy } from '../utils/demoData';
+import { isDemoMode, getDemoStudy, demoNameAr } from '../utils/demoData';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const ResultsPage = () => {
@@ -434,8 +434,10 @@ const ResultsPage = () => {
               <div>
                 <h1 className="text-xl font-bold text-gray-900">AI Analysis Results</h1>
                 <p className="text-xs text-gray-500">
-                  {aiResult?.patientName || 'N/A'} • {isArabic ? 'رقم المريض' : 'Patient ID'}:{' '}
-                  {aiResult?.patientId || 'N/A'}
+                  {isArabic
+                    ? demoNameAr(aiResult?.patientName) || '—'
+                    : aiResult?.patientName || 'N/A'}{' '}
+                  • {isArabic ? 'رقم المريض' : 'Patient ID'}: {aiResult?.patientId || 'N/A'}
                 </p>
                 <p className="text-[11px] text-gray-400">
                   {isArabic ? 'رقم الفحص' : 'Scan ID'}:{' '}
@@ -506,8 +508,11 @@ const ResultsPage = () => {
                 <div>
                   <h2 className="text-2xl font-bold mb-2">Preliminary AI Analysis Report</h2>
                   <p className="text-blue-100">
-                    {aiResult?.patientName || 'N/A'} • {isArabic ? 'رقم المريض' : 'ID'}:{' '}
-                    {aiResult?.patientId || 'N/A'} • {formatDate(aiResult?.scanDate || '')}
+                    {isArabic
+                      ? demoNameAr(aiResult?.patientName) || '—'
+                      : aiResult?.patientName || 'N/A'}{' '}
+                    • {isArabic ? 'رقم المريض' : 'ID'}: {aiResult?.patientId || 'N/A'} •{' '}
+                    {formatDate(aiResult?.scanDate || '')}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <span className="px-3 py-1 bg-white/20 rounded-full text-sm">

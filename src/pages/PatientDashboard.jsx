@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useLanguage } from '../contexts/LanguageContext';
 import { secureGetItem, secureRemoveItem } from '../utils/securityUtils';
 import NouraLogo from '../components/NouraLogo';
 import { endCurrentSession } from '../utils/analyticsService';
@@ -14,6 +15,7 @@ import { deriveRiskAssessment } from '../utils/riskAssessment';
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
+  const { isArabic } = useLanguage();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
   const [patientData, setPatientData] = useState(null);
@@ -566,7 +568,9 @@ const PatientDashboard = () => {
                 <div className="text-4xl font-bold">
                   {Array.isArray(scans) && scans.length > 0 ? scans[0].confidence : 0}%
                 </div>
-                <p className="text-sm mt-2 text-blue-100">Latest AI Confidence</p>
+                <p className="text-sm mt-2 text-blue-100">
+                  {isArabic ? 'أحدث ثقة في البيانات التجريبية' : 'Latest sample confidence'}
+                </p>
                 <button
                   onClick={handleViewAllScans}
                   className="mt-3 px-4 py-1 bg-white/30 text-white rounded-lg text-sm hover:bg-white/40"
