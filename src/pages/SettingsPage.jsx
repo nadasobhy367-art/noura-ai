@@ -30,7 +30,7 @@ const SettingsPage = () => {
         back: 'العودة للوحة التحكم',
         bannerTitle: 'مركز الأمان والخصوصية',
         bannerSub: 'إدارة أمان حسابك وإعدادات الخصوصية والتفضيلات',
-        bannerTags: ['🔐 تشفير شامل', '🛡️ متوافق مع HIPAA', '📊 تحكم في الخصوصية'],
+        bannerTags: ['🔐 تشفير AES-256', '🛡️ صلاحيات حسب الدور', '📊 تحكم في الخصوصية'],
         securityLevel: 'مستوى الأمان: مرتفع',
         tabs: {
           security: '🔐 الأمان',
@@ -157,7 +157,7 @@ const SettingsPage = () => {
         role: 'الدور',
         lastUpdate: 'آخر تحديث للإعدادات: اليوم',
         footer1: '© 2026 إعدادات وأمان نورا AI. جميع الحقوق محفوظة.',
-        footer2: 'مستوى الأمان: مرتفع • التشفير: AES-256 • التوافق: HIPAA, GDPR',
+        footer2: 'مستوى الأمان: مرتفع • التشفير: AES-256 • نموذج بحثي',
         footerBadges: ['🔐 تشفير شامل', '🛡️ الخصوصية أولًا', '📊 تحكم كامل'],
         signOutTitle: 'تأكيد تسجيل الخروج',
         signOutSub:
@@ -174,7 +174,7 @@ const SettingsPage = () => {
         back: 'Back to Dashboard',
         bannerTitle: 'Security & Privacy Center',
         bannerSub: 'Manage your account security, privacy settings, and preferences',
-        bannerTags: ['🔐 End-to-End Encryption', '🛡️ HIPAA Compliant', '📊 Privacy Controls'],
+        bannerTags: ['🔐 AES-256 client-side encryption', '🛡️ Role-based access', '📊 Privacy Controls'],
         securityLevel: 'Security Level: High',
         tabs: {
           security: '🔐 Security',
@@ -302,7 +302,7 @@ const SettingsPage = () => {
         role: 'Role',
         lastUpdate: 'Last settings update: Today',
         footer1: '© 2026 Noura AI Settings & Security. All rights reserved.',
-        footer2: 'Security Level: High • Encryption: AES-256 • Compliance: HIPAA, GDPR',
+        footer2: 'Security Level: High • Encryption: AES-256 • Research prototype',
         footerBadges: ['🔐 End-to-End Encryption', '🛡️ Privacy First', '📊 Full Control'],
         signOutTitle: 'Sign Out Confirmation',
         signOutSub:

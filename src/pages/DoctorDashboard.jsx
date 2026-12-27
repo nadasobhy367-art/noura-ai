@@ -1723,7 +1723,7 @@ const DoctorDashboard = () => {
             <span className="text-xs text-gray-500">•</span>
             <span className="text-xs text-gray-500">Access Control System</span>
             <span className="text-xs text-gray-500">•</span>
-            <span className="text-xs text-gray-500">HIPAA Compliant</span>
+            <span className="text-xs text-gray-500">Research Prototype</span>
           </div>
         </div>
       </footer>

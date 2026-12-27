@@ -548,10 +548,10 @@ const UploadPage = () => {
                 Security & Privacy
               </h4>
               <ul className="text-sm text-blue-800 space-y-1">
-                <li>✅ AES-256 encryption before upload</li>
-                <li>✅ HIPAA compliant infrastructure</li>
+                <li>✅ AES-256 encryption in the browser before upload</li>
+                <li>✅ Role-based access control</li>
                 <li>✅ Secure data transmission (HTTPS)</li>
-                <li>✅ Automatic data anonymization</li>
+                <li>✅ Saved as a sample record in this build</li>
               </ul>
             </div>
           </div>

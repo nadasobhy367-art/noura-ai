@@ -651,8 +651,8 @@ const MessagesPage = () => {
                   <span className="text-xl">🛡️</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-gray-900">HIPAA Compliant</h4>
-                  <p className="text-gray-600 text-sm">Medical privacy standards enforced</p>
+                  <h4 className="font-bold text-gray-900">Sample conversation</h4>
+                  <p className="text-gray-600 text-sm">Nothing is sent from this build</p>
                 </div>
               </div>
             </div>

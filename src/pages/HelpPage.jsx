@@ -43,7 +43,7 @@ const HelpPage = () => {
             id: 2,
             title: 'الأمان والخصوصية',
             icon: '🔐',
-            items: ['شرح تشفير البيانات', 'التوافق مع HIPAA', 'إدارة إعدادات الخصوصية'],
+            items: ['شرح تشفير البيانات', 'تشفير البيانات قبل الإرسال', 'إدارة إعدادات الخصوصية'],
           },
           {
             id: 3,
@@ -58,11 +58,11 @@ const HelpPage = () => {
         faqs: [
           {
             q: 'ما مدى أمان بياناتي الطبية؟',
-            a: 'جميع البيانات مشفرة باستخدام AES-256 ومتوافقة مع معايير HIPAA.',
+            a: 'البيانات الحساسة بتتشفر بـ AES-256 على جهازك قبل الإرسال. النسخة المنشورة دي عرض للواجهة على بيانات تجريبية، مش نظام مستشفى معتمد.',
           },
           {
             q: 'ما دقة تحليل الذكاء الاصطناعي؟',
-            a: 'يقدم النظام دقة مرتفعة في التحليل الأولي ويتم التحقق من النتائج بواسطة مختصين.',
+            a: 'كتاب المشروع بيذكر نتائج الموديلات على مجموعات اختبار بحثية (mAP@0.5 بين 0.678 و0.863 حسب نوع السرطان). مفيش مراجعة من أطباء على نتائج النسخة دي.',
           },
           {
             q: 'هل يمكنني مشاركة نتائجي مع طبيب آخر؟',
@@ -116,7 +116,7 @@ const HelpPage = () => {
             icon: '🔐',
             items: [
               'Data encryption explained',
-              'HIPAA compliance',
+              'Encryption before sending',
               'Managing your privacy settings',
             ],
           },
@@ -133,11 +133,11 @@ const HelpPage = () => {
         faqs: [
           {
             q: 'How secure is my medical data?',
-            a: 'All data is encrypted with AES-256 and complies with HIPAA regulations.',
+            a: 'Sensitive fields are encrypted with AES-256 in the browser before sending. This published build is an interface demo running on sample data, not a certified hospital system.',
           },
           {
             q: 'How accurate is the AI analysis?',
-            a: 'The system provides strong preliminary accuracy validated by medical professionals.',
+            a: "The project book reports the models' scores on research test splits (mAP@0.5 between 0.678 and 0.863 depending on the cancer type). No clinician has reviewed results from this build.",
           },
           {
             q: 'Can I share my results with another doctor?',
