@@ -756,7 +756,7 @@ export const DEMO_STRINGS = {
     enterHint: 'مش محتاج سيرفر. بيفتح التطبيق ببيانات تجريبية علشان تتفرج على الشاشات.',
     badge: 'عرض للواجهة',
     bannerNotice:
-      'بيانات تجريبية فقط. موديلات الكشف مش شغالة في النسخة المنشورة دي (بتشتغل محليًا)، فأي رفع هنا مش بيتحلل.',
+      'بيانات تجريبية فقط، والكشف مش شغال في النسخة المنشورة دي — الموديلات بتشتغل محليًا، وأي رفع هنا مش بيتحلل.',
     buildNote:
       'النسخة المنشورة دي واجهة التطبيق بس: موديلات الكشف بتشتغل محليًا على جهاز المشروع، فأي حاجة تترفع هنا مش بتتحلل.',
     bannerSwitch: 'بدّل الشاشة:',
@@ -961,6 +961,16 @@ export const DEMO_STUDIES = {
  * shows (modality, body part, study date, status, who it is assigned to).
  * Front-end only: every value comes from the sample data above.
  */
+const DEMO_NAME_AR = {
+  'Mariam Adel': 'مريم عادل',
+  'Yasmin Tarek': 'ياسمين طارق',
+  'Salma Hesham': 'سلمى هشام',
+  'Dina Mahmoud': 'دينا محمود',
+  'Dr. Salma Adel': 'د. سلمى عادل',
+  'Dr. Karim Fahmy': 'د. كريم فهمي',
+  Unassigned: 'غير مسند',
+};
+
 export const getDemoWorklist = () =>
   DEMO_SCANS.map(scan => {
     const study = DEMO_STUDIES[String(scan.id)] || null;
@@ -968,6 +978,11 @@ export const getDemoWorklist = () =>
     return {
       scanId: scan.id,
       patientName: study?.patientName || patient?.name || 'Sample patient',
+      patientNameAr:
+        DEMO_NAME_AR[study?.patientName || patient?.name] ||
+        study?.patientName ||
+        patient?.name ||
+        'مريض تجريبي',
       patientId: scan.patientId,
       modality: study?.modality || 'Imaging',
       modalityAr: study?.modalityAr || 'أشعة',
@@ -980,6 +995,7 @@ export const getDemoWorklist = () =>
       studyDate: study?.studyDate || scan.date,
       status: scan.doctorReview ? 'reviewed' : 'awaiting',
       assignedTo: patient?.assignedDoctorName || 'Unassigned',
+      assignedToAr: DEMO_NAME_AR[patient?.assignedDoctorName] || patient?.assignedDoctorName || 'غير مسند',
       confidence: scan.confidence,
       result: scan.result,
     };
