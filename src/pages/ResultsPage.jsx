@@ -536,10 +536,22 @@ const ResultsPage = () => {
               <div className="flex items-center">
                 <span className="text-green-600 mr-3">📁</span>
                 <div>
-                  <p className="text-green-700 font-medium">Connected to Data Store</p>
+                  <p className="text-green-700 font-medium">
+                    {isDemoMode() ? 'Demo data set' : 'Connected to Data Store'}
+                  </p>
                   <p className="text-green-600 text-sm">
-                    Showing results for Scan ID: {scanData.id} • Uploaded:{' '}
-                    {formatDate(scanData.date)} • This data updates in real-time across all pages
+                    {isDemoMode() ? (
+                      <>
+                        Scan ID: {scanData.id} • Uploaded: {formatDate(scanData.date)} • These
+                        values come from the sample data in this build, not from a live record
+                      </>
+                    ) : (
+                      <>
+                        Showing results for Scan ID: {scanData.id} • Uploaded:{' '}
+                        {formatDate(scanData.date)} • This data updates in real-time across all
+                        pages
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
