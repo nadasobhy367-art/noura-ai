@@ -23,6 +23,7 @@ import UploadPage from './pages/UploadPage';
 import MessagesPage from './pages/MessagesPage';
 import SettingsPage from './pages/SettingsPage';
 import HelpPage from './pages/HelpPage';
+import AboutPage from './pages/AboutPage';
 import AppointmentsPage from './pages/AppointmentsPage';
 import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import AuditLogsPage from './pages/AuditLogsPage';
@@ -97,6 +98,7 @@ const AppShellContent: FC = () => {
             <Routes>
               {/* Public Routes */}
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/" element={<RoleBasedRedirect />} />
 
