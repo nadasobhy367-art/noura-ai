@@ -666,7 +666,7 @@ const NurseDashboard = () => {
                   >
                     <div className="text-2xl mb-2">🚨</div>
                     <div className="font-medium">Emergency</div>
-                    <div className="text-gray-500 text-sm">24/7 Support</div>
+                    <div className="text-gray-500 text-sm">Not a route to care</div>
                   </button>
                   <button
                     onClick={() => alert('Technical Support')}

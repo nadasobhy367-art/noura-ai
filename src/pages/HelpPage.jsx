@@ -18,8 +18,8 @@ const HelpPage = () => {
         search: 'بحث',
         categoriesTitle: 'تصفح أقسام المساعدة',
         learnMore: 'اعرف المزيد',
-        contactsTitle: 'جهات اتصال الدعم والطوارئ',
-        available: 'متاح 24/7 للحالات العاجلة',
+        contactsTitle: 'الدعم والطوارئ',
+        available: 'النسخة المنشورة دي مش قناة رعاية',
         faqTitle: 'الأسئلة الشائعة',
         contactTitle: 'ما زلت تحتاج مساعدة؟',
         name: 'الاسم',
@@ -29,9 +29,9 @@ const HelpPage = () => {
         message: 'الرسالة',
         messagePlaceholder: 'اشرح مشكلتك أو سؤالك...',
         send: 'إرسال الرسالة',
-        footer1: '© 2026 مركز مساعدة نورا AI. نحن هنا لمساعدتك على مدار الساعة.',
-        footer2: 'متوسط وقت الرد: ساعتان • الدعم متاح بالعربية والإنجليزية',
-        footerBadges: ['📞 دعم 24/7', '🔐 تواصل آمن', '⚡ استجابة سريعة'],
+        footer1: '© 2026 مركز مساعدة نورا AI. نموذج بحثي — مفيش خط دعم مباشر هنا.',
+        footer2: 'بيانات تجريبية • الرسائل المرسلة من هنا بتتحفظ كسجلات تجريبية',
+        footerBadges: ['⚠️ مش قناة رعاية', '🔐 تواصل آمن', '⚡ استجابة سريعة'],
         helpCategories: [
           {
             id: 1,
@@ -53,7 +53,7 @@ const HelpPage = () => {
           },
         ],
         emergencyContacts: [
-          { type: 'طوارئ طبية', number: '123', icon: '🚑' },
+          { type: 'مفيش خط طوارئ هنا', number: 'لو دي حالة طارئة، اتصل برقم الطوارئ المحلي في بلدك', icon: '⚠️' },
         ],
         faqs: [
           {
@@ -85,8 +85,8 @@ const HelpPage = () => {
         search: 'Search',
         categoriesTitle: 'Browse Help Categories',
         learnMore: 'Learn More',
-        contactsTitle: 'Emergency & Support Contacts',
-        available: 'Available 24/7 for urgent matters',
+        contactsTitle: 'Support and emergencies',
+        available: 'This published build is not a route to care',
         faqTitle: 'Frequently Asked Questions',
         contactTitle: 'Still Need Help?',
         name: 'Your Name',
@@ -96,9 +96,9 @@ const HelpPage = () => {
         message: 'Message',
         messagePlaceholder: 'Describe your issue or question...',
         send: 'Send Message',
-        footer1: "© 2026 Noura AI Help Center. We're here to help you 24/7.",
-        footer2: 'Average response time: 2 hours • Support available in Arabic & English',
-        footerBadges: ['📞 24/7 Support', '🔐 Secure Communication', '⚡ Fast Response'],
+        footer1: '© 2026 Noura AI Help Center. Research prototype - no live support line.',
+        footer2: 'Sample data • Messages sent from here are stored as sample records',
+        footerBadges: ['⚠️ Not a route to care', '🔐 Secure Communication', '⚡ Fast Response'],
         helpCategories: [
           {
             id: 1,
@@ -128,7 +128,7 @@ const HelpPage = () => {
           },
         ],
         emergencyContacts: [
-          { type: 'Medical Emergency', number: '123', icon: '🚑' },
+          { type: 'No emergency line in this build', number: 'If this is a real emergency, call your local emergency number', icon: '⚠️' },
         ],
         faqs: [
           {
