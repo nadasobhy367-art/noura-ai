@@ -6,7 +6,7 @@ import { getScanById, getCurrentPatientData, canDoctorAccessPatient } from '../u
 import { deriveRiskAssessment } from '../utils/riskAssessment';
 import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
-import DemoNotice from '../components/DemoNotice';
+import DemoNotice, { DEMO_NOTICE_STRINGS } from '../components/DemoNotice';
 import ImagingPanel from '../components/ImagingPanel';
 import { isDemoMode, getDemoStudy, demoNameAr } from '../utils/demoData';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -273,6 +273,10 @@ const ResultsPage = () => {
   };
 
   // ==================== PDF GENERATION ====================
+  // The PDF is built from a report written for paper (see #pdf-report below),
+  // not from a screenshot of the screen, so it always carries the demo notice,
+  // the study facts, the image with its marked region, the sample-values table
+  // and the "not a clinical result" footer.
   const generatePDF = async () => {
     if (!aiResult) {
       setPageMessage('No data available to generate PDF.');
@@ -282,7 +286,7 @@ const ResultsPage = () => {
     setGeneratingPDF(true);
 
     try {
-      const reportElement = document.getElementById('ai-report');
+      const reportElement = document.getElementById('pdf-report');
       if (!reportElement) {
         throw new Error('Report element not found');
       }
@@ -296,48 +300,26 @@ const ResultsPage = () => {
 
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgWidth = 190;
+      const pageWidth = 210;
+      const pageHeight = 297;
+      const margin = 10;
+      const imgWidth = pageWidth - margin * 2;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      const usableHeight = pageHeight - margin * 2;
 
-      // Header
-      pdf.setFillColor(41, 128, 185);
-      pdf.rect(0, 0, 210, 20, 'F');
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(18);
-      pdf.text('Noura AI Medical Report', 105, 12, { align: 'center' });
+      let heightLeft = imgHeight;
+      let position = margin;
+      pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+      heightLeft -= usableHeight;
 
-      // Report Info
-      pdf.setTextColor(0, 0, 0);
-      pdf.setFontSize(10);
-      pdf.text(`Generated: ${new Date().toLocaleString()}`, 15, 25);
-      pdf.text(`Patient: ${aiResult.patientName} (${aiResult.patientId})`, 15, 30);
-      pdf.text(`Report ID: ${aiResult.id}`, 15, 35);
-      pdf.text(`Scan Date: ${formatDate(aiResult.scanDate)}`, 15, 40);
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + margin;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+        heightLeft -= usableHeight;
+      }
 
-      // Confidential Notice
-      pdf.setFontSize(8);
-      pdf.setTextColor(128, 128, 128);
-      pdf.text('🔒 CONFIDENTIAL MEDICAL REPORT - HIPAA PROTECTED', 105, 45, { align: 'center' });
-
-      // Add Report Content
-      pdf.addImage(imgData, 'PNG', 10, 50, imgWidth, imgHeight);
-
-      // Footer
-      const pageHeight = pdf.internal.pageSize.height;
-      pdf.setFontSize(8);
-      pdf.setTextColor(100, 100, 100);
-      pdf.text('© 2026 Noura AI System - For Medical Use Only', 105, pageHeight - 10, {
-        align: 'center',
-      });
-      pdf.text(
-        'AES-256 Encrypted | HIPAA Compliant | Secure Digital Signature',
-        105,
-        pageHeight - 5,
-        { align: 'center' }
-      );
-
-      // Save PDF
-      pdf.save(`NouraAI_Report_${aiResult.id}_${aiResult.patientId}.pdf`);
+      pdf.save(`NOURA-AI-demo-report-${aiResult.id}.pdf`);
       logAuditEvent({
         action: 'EXPORT_REPORT',
         status: 'success',
@@ -348,7 +330,9 @@ const ResultsPage = () => {
         },
       });
 
-      setPageMessage('PDF report downloaded successfully.');
+      setPageMessage(
+        isArabic ? 'تم تنزيل تقرير PDF (بيانات تجريبية).' : 'PDF report downloaded (sample data).'
+      );
     } catch {
       logAuditEvent({
         action: 'EXPORT_REPORT',
@@ -421,6 +405,20 @@ const ResultsPage = () => {
   }
 
   // ==================== RENDER CONTENT ====================
+  const pdfStudy = getDemoStudy(aiResult?.scanId);
+  const pdfNotice = isArabic ? DEMO_NOTICE_STRINGS.ar : DEMO_NOTICE_STRINGS.en;
+  const pdfRows = [
+    [isArabic ? 'المريض' : 'Patient', isArabic ? demoNameAr(aiResult?.patientName) : aiResult?.patientName],
+    [isArabic ? 'رقم المريض' : 'Patient ID', aiResult?.patientId],
+    [isArabic ? 'رقم الفحص' : 'Scan ID', aiResult?.id],
+    [isArabic ? 'نوع الأشعة' : 'Modality', isArabic ? pdfStudy?.modalityAr : pdfStudy?.modality],
+    [isArabic ? 'منطقة الجسم' : 'Body part', isArabic ? pdfStudy?.bodyPartAr : pdfStudy?.bodyPart],
+    [isArabic ? 'الجانب' : 'Laterality', isArabic ? pdfStudy?.lateralityAr : pdfStudy?.laterality],
+    [isArabic ? 'المشهد' : 'View', isArabic ? pdfStudy?.viewAr : pdfStudy?.view],
+    [isArabic ? 'تاريخ الفحص' : 'Study date', pdfStudy?.studyDate || formatDate(aiResult?.scanDate || '')],
+    [isArabic ? 'رقم الفحص بالمستشفى' : 'Accession', pdfStudy?.accession],
+  ].filter(row => row[1]);
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-blue-50">
       {/* Header */}
@@ -826,11 +824,197 @@ const ResultsPage = () => {
                 Report generated:{' '}
                 {formatDateTime(aiResult?.analysisDate || new Date().toISOString())}
               </p>
-              <p className="text-xs">🔐 Access Control Active • HIPAA Protected</p>
+              <p className="text-xs">
+                {isArabic
+                  ? 'نموذج بحثي • بيانات تجريبية • مش نتيجة طبية'
+                  : 'Research prototype • Sample data • Not a clinical result'}
+              </p>
             </div>
           </div>
         </div>
       </main>
+
+      {/* The paper report captured for the PDF: never shown on screen. */}
+      <div
+        id="pdf-report"
+        aria-hidden="true"
+        dir={isArabic ? 'rtl' : 'ltr'}
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: '-10000px',
+          width: '794px',
+          background: '#ffffff',
+          color: '#111827',
+          fontFamily: 'Arial, Helvetica, sans-serif',
+        }}
+      >
+        <div style={{ padding: '28px 32px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderBottom: '2px solid #1d4ed8',
+              paddingBottom: '8px',
+              marginBottom: '14px',
+            }}
+          >
+            <span style={{ fontSize: '20px', fontWeight: 800, color: '#1d4ed8' }}>NOURA AI</span>
+            <span style={{ fontSize: '12px', color: '#4b5563' }}>
+              {isArabic ? 'عرض للواجهة — تقرير تجريبي' : 'Interface demo — sample report'}
+            </span>
+          </div>
+
+          {/* The notice, first thing on the page */}
+          <div
+            style={{
+              border: '1px solid #fcd34d',
+              background: '#fffbeb',
+              borderRadius: '10px',
+              padding: '12px 14px',
+              marginBottom: '16px',
+            }}
+          >
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#78350f', marginBottom: '4px' }}>
+              {pdfNotice.title}
+            </div>
+            <div style={{ fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>
+              {pdfNotice.body}
+            </div>
+          </div>
+
+          {/* Study facts */}
+          <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
+            {isArabic ? 'بيانات الفحص' : 'Study'}
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
+            <tbody>
+              {pdfRows.map(row => (
+                <tr key={row[0]}>
+                  <td
+                    style={{
+                      borderBottom: '1px solid #e5e7eb',
+                      padding: '4px 0',
+                      color: '#6b7280',
+                      width: '38%',
+                    }}
+                  >
+                    {row[0]}
+                  </td>
+                  <td
+                    style={{
+                      borderBottom: '1px solid #e5e7eb',
+                      padding: '4px 0',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {row[1]}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {/* Image with the marked region */}
+          {pdfStudy && (
+            <div style={{ marginTop: '16px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
+                {isArabic ? 'صورة الفحص والمنطقة المحددة' : 'Study image and the marked region'}
+              </div>
+              <div style={{ position: 'relative', width: '360px' }}>
+                <img
+                  src={`${process.env.PUBLIC_URL}${pdfStudy.image}`}
+                  alt=""
+                  style={{ width: '360px', display: 'block', borderRadius: '6px' }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${pdfStudy.roi.x}%`,
+                    top: `${pdfStudy.roi.y}%`,
+                    width: `${pdfStudy.roi.w}%`,
+                    height: `${pdfStudy.roi.h}%`,
+                    border: '2px solid #fbbf24',
+                  }}
+                />
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: `${pdfStudy.roi.x}%`,
+                    top: `${pdfStudy.roi.y}%`,
+                    transform: 'translateY(-100%)',
+                    background: '#fbbf24',
+                    color: '#451a03',
+                    fontSize: '9px',
+                    fontWeight: 700,
+                    padding: '1px 4px',
+                  }}
+                >
+                  {isArabic ? 'المنطقة اللي حددها الموديل' : 'Region marked by the model'}
+                </span>
+              </div>
+              <div style={{ fontSize: '9px', color: '#6b7280', marginTop: '4px' }}>
+                {isArabic ? pdfStudy.imageNoteAr : pdfStudy.imageNote}
+              </div>
+            </div>
+          )}
+
+          {/* Sample values with their source */}
+          {pdfStudy && (
+            <div style={{ marginTop: '16px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>
+                {isArabic ? 'القيم التجريبية في التقرير' : 'Sample values in this report'}
+              </div>
+              <div style={{ fontSize: '10px', color: '#6b7280', marginBottom: '6px' }}>
+                {isArabic
+                  ? 'مقروءة من ملف البيانات التجريبية. مش مخرجات موديل.'
+                  : 'Read from the demo data set. Not model output.'}
+              </div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
+                <thead>
+                  <tr style={{ color: '#6b7280', textAlign: 'start' }}>
+                    <th style={{ textAlign: 'start', padding: '3px 6px 3px 0' }}>
+                      {isArabic ? 'إيه هي' : 'What it is'}
+                    </th>
+                    <th style={{ textAlign: 'start', padding: '3px 6px 3px 0' }}>
+                      {isArabic ? 'القيمة' : 'Value'}
+                    </th>
+                    <th style={{ textAlign: 'start', padding: '3px 0' }}>
+                      {isArabic ? 'إيه اللي أنتجها' : 'What produced it'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pdfStudy.sampleValues.map(row => (
+                    <tr key={row.what} style={{ borderTop: '1px solid #e5e7eb' }}>
+                      <td style={{ padding: '3px 6px 3px 0' }}>{isArabic ? row.whatAr : row.what}</td>
+                      <td style={{ padding: '3px 6px 3px 0', fontWeight: 700 }}>{row.value}</td>
+                      <td style={{ padding: '3px 0', color: '#6b7280' }}>
+                        {isArabic ? row.sourceAr : row.source}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div
+            style={{
+              marginTop: '18px',
+              borderTop: '1px solid #e5e7eb',
+              paddingTop: '8px',
+              fontSize: '9px',
+              color: '#6b7280',
+            }}
+          >
+            {isArabic
+              ? 'ده ملف بيانات تجريبية من نموذج بحثي (مشروع تخرج)، ومش نتيجة طبية ولا تشخيص ولا جهاز طبي.'
+              : 'This is a sample data set from a research prototype (a graduation project). It is not a clinical result, not a diagnosis, and not a medical device.'}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
