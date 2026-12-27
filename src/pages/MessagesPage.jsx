@@ -353,17 +353,10 @@ const MessagesPage = () => {
                   <p className="text-blue-100">
                     Secure, encrypted messaging with healthcare providers
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      🔐 End-to-End Encryption
-                    </span>
-                    <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      💬 HIPAA Compliant
-                    </span>
-                    <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                      📨 Secure Delivery
-                    </span>
-                  </div>
+                  <p className="mt-4 max-w-xl text-sm text-blue-50">
+                    Research prototype. These conversations are sample data and nothing is sent
+                    anywhere.
+                  </p>
                 </div>
                 <div className="mt-6 md:mt-0">
                   <div className="text-center">
@@ -482,7 +475,8 @@ const MessagesPage = () => {
                                       ? 'Admin'
                                       : 'Patient'}
                               </span>
-                              <span className="ml-2">ID: {selectedConversation.participantId}</span>
+                              <span className="mx-2">•</span>
+                              <span>ID: {selectedConversation.participantId}</span>
                             </p>
                           </div>
                         </div>
@@ -685,14 +679,14 @@ const MessagesPage = () => {
             © 2026 Noura AI Secure Messaging. Medical Communication System.
           </p>
           <p className="text-gray-500 text-xs mt-2">
-            All communications are encrypted, logged, and HIPAA compliant.
+            Research prototype, not for clinical use. Every conversation here is sample data.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-4">
-            <span className="text-xs text-gray-500">🔐 End-to-End Encryption</span>
+            <span className="text-xs text-gray-500">Sample data</span>
             <span className="text-xs text-gray-500">•</span>
-            <span className="text-xs text-gray-500">🛡️ HIPAA Compliant</span>
+            <span className="text-xs text-gray-500">Front-end demo</span>
             <span className="text-xs text-gray-500">•</span>
-            <span className="text-xs text-gray-500">📨 Secure Delivery</span>
+            <span className="text-xs text-gray-500">Not a medical device</span>
           </div>
         </div>
       </footer>

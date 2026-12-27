@@ -577,7 +577,7 @@ const DoctorDashboard = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                👥 All Patients ({allPatients.length})
+                {isArabic ? `👥 كل المرضى (${allPatients.length})` : `👥 All Patients (${allPatients.length})`}
               </button>
               <button
                 onClick={() => setActiveTab('my_patients')}
@@ -587,7 +587,7 @@ const DoctorDashboard = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {doctor.specialtyIcon} My Patients ({myPatients.length})
+                {isArabic ? `${doctor.specialtyIcon} مرضاي (${myPatients.length})` : `${doctor.specialtyIcon} My Patients (${myPatients.length})`}
               </button>
               <button
                 onClick={() => setActiveTab('requests')}
@@ -597,7 +597,7 @@ const DoctorDashboard = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                🔓 Access Requests ({myAccessRequests.length})
+                {isArabic ? `🔓 طلبات الوصول (${myAccessRequests.length})` : `🔓 Access Requests (${myAccessRequests.length})`}
               </button>
               <button
                 onClick={() => setActiveTab('pending')}
@@ -607,7 +607,7 @@ const DoctorDashboard = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                📋 Pending AI Reviews ({pendingAnalyses.length})
+                {isArabic ? `📋 مراجعات معلقة (${pendingAnalyses.length})` : `📋 Pending AI Reviews (${pendingAnalyses.length})`}
               </button>
               <button
                 onClick={() => setActiveTab('analytics')}
@@ -617,7 +617,7 @@ const DoctorDashboard = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                📈 Analytics
+                {isArabic ? '📈 التحليلات' : '📈 Analytics'}
               </button>
             </nav>
           </div>
