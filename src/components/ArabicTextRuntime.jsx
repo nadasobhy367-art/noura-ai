@@ -517,6 +517,8 @@ const dashboardAndReportText = {
   'Medium Risk': 'خطورة متوسطة',
   'High Risk': 'خطورة عالية',
   'Unknown Risk': 'خطورة غير معروفة',
+  'Sample confidence': 'ثقة تجريبية',
+  'Sample confidence:': 'ثقة تجريبية:',
   // a Latin label with a trailing colon flips in RTL; give the Arabic form instead
   'Role:': 'الدور:',
   'Status:': 'الحالة:',
