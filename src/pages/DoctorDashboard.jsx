@@ -15,6 +15,14 @@ import {
   getPatientScans,
 } from '../utils/dataStore';
 
+const SPECIALTY_AR = {
+  'Breast Imaging': 'تصوير الثدي',
+  'General Oncology': 'الأورام العامة',
+  'General Department': 'قسم عام',
+};
+
+const arSpecialty = name => SPECIALTY_AR[name] || name;
+
 const WORKLIST_TEXT = {
   en: {
     tab: 'Worklist',
@@ -179,7 +187,7 @@ const DoctorDashboard = () => {
       value: myPatients.length,
       icon: doctor.specialtyIcon || '👥',
       color: 'blue',
-      change: `${doctor.specialtyName}`,
+      change: isArabic ? arSpecialty(doctor.specialtyName) : `${doctor.specialtyName}`,
     },
     {
       label: 'All Patients',
@@ -464,7 +472,9 @@ const DoctorDashboard = () => {
               <div>
                 <h2 className="text-2xl font-bold mb-2">
                   {doctor.specialtyIcon}{' '}
-                  {isArabic ? `قسم ${doctor.specialtyName}` : `${doctor.specialtyName} Department`}
+                  {isArabic
+                    ? `قسم ${arSpecialty(doctor.specialtyName)}`
+                    : `${doctor.specialtyName} Department`}
                 </h2>
                 <p className="text-blue-100">
                   {isArabic
@@ -647,7 +657,9 @@ const DoctorDashboard = () => {
                       <div key={row.scanId} className="rounded-xl border border-gray-200 p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-bold text-gray-900">{row.patientName}</p>
+                            <p className="font-bold text-gray-900">
+                              {isArabic ? row.patientNameAr : row.patientName}
+                            </p>
                             <p className="text-xs text-gray-500">{row.patientId}</p>
                           </div>
                           <span
@@ -675,7 +687,9 @@ const DoctorDashboard = () => {
                           <dt>{wl.studyDate}</dt>
                           <dd className="text-end font-medium text-gray-900">{row.studyDate}</dd>
                           <dt>{wl.assigned}</dt>
-                          <dd className="text-end font-medium text-gray-900">{row.assignedTo}</dd>
+                          <dd className="text-end font-medium text-gray-900">
+                            {isArabic ? row.assignedToAr : row.assignedTo}
+                          </dd>
                         </dl>
                         <button
                           onClick={() => navigate(`/results?scan=${row.scanId}`)}
@@ -704,7 +718,9 @@ const DoctorDashboard = () => {
                         {worklist.map(row => (
                           <tr key={row.scanId} className="border-b border-gray-100 hover:bg-gray-50">
                             <td className="py-3 pe-4">
-                              <span className="font-semibold text-gray-900">{row.patientName}</span>
+                              <span className="font-semibold text-gray-900">
+                                {isArabic ? row.patientNameAr : row.patientName}
+                              </span>
                               <span className="block text-xs text-gray-500">{row.patientId}</span>
                             </td>
                             <td className="py-3 pe-4 text-gray-700">
@@ -728,7 +744,9 @@ const DoctorDashboard = () => {
                                 {row.status === 'reviewed' ? wl.reviewed : wl.awaiting}
                               </span>
                             </td>
-                            <td className="py-3 pe-4 text-gray-700">{row.assignedTo}</td>
+                            <td className="py-3 pe-4 text-gray-700">
+                              {isArabic ? row.assignedToAr : row.assignedTo}
+                            </td>
                             <td className="py-3">
                               <button
                                 onClick={() => navigate(`/results?scan=${row.scanId}`)}
