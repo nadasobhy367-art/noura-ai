@@ -6,6 +6,8 @@ import { getScanById, getCurrentPatientData, canDoctorAccessPatient } from '../u
 import { deriveRiskAssessment } from '../utils/riskAssessment';
 import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
+import DemoNotice from '../components/DemoNotice';
+import { isDemoMode } from '../utils/demoData';
 
 const ResultsPage = () => {
   const navigate = useNavigate();
@@ -456,6 +458,13 @@ const ResultsPage = () => {
           {pageMessage && (
             <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
               {pageMessage}
+            </div>
+          )}
+
+          {/* This build has no detection service: say so before the numbers */}
+          {isDemoMode() && (
+            <div className="mb-6">
+              <DemoNotice />
             </div>
           )}
 

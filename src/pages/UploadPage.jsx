@@ -4,6 +4,8 @@ import { addNewScan } from '../utils/dataStore';
 import { encryptData } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
 import { logger } from '../utils/logger';
+import DemoNotice from '../components/DemoNotice';
+import { isDemoMode } from '../utils/demoData';
 
 const SCAN_TYPE_OPTIONS = [
   { value: 'Brain', icon: '🧠' },
@@ -15,6 +17,9 @@ const SCAN_TYPE_OPTIONS = [
 const UploadPage = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  // The published build has no detection service behind it: in demo mode an
+  // upload is saved as a sample record and nothing is analysed.
+  const demoMode = isDemoMode();
 
   // States
   const [file, setFile] = useState(null);
@@ -227,12 +232,18 @@ const UploadPage = () => {
       setProgress(30);
 
       // Step 2: رفع الصورة المشفرة (60%)
-      setCurrentStep('📤 Uploading encrypted image...');
+      setCurrentStep(
+        demoMode ? '📄 Preparing a sample record...' : '📤 Uploading encrypted image...'
+      );
       await new Promise(resolve => setTimeout(resolve, 1000));
       setProgress(60);
 
       // Step 3: تجربة التحليل الفعلي للـ AI
-      setCurrentStep('🤖 AI is analyzing the scan...');
+      setCurrentStep(
+        demoMode
+          ? '🧾 Saving a sample record (no model runs on this build)...'
+          : '🤖 AI is analyzing the scan...'
+      );
       const imageDataUrl = await fileToDataUrl(file);
       setProgress(75);
 
@@ -264,12 +275,17 @@ const UploadPage = () => {
       // عرض النتيجة
       setTimeout(() => {
         alert(
-          `✅ Scan uploaded & analyzed successfully!\n\n` +
-            `📊 Preliminary AI result: ${newScan.result}\n` +
-            `🎯 Model confidence: ${newScan.confidence}%\n` +
-            `🔒 Data encrypted with AES-256\n` +
-            `ℹ️ Please review the result with a qualified clinician.\n\n` +
-            `Redirecting to results...`
+          demoMode
+            ? `Demo build: file received.\n\n` +
+                `No analysis was run. The detection models are not running on this published site; they run locally on the project machine.\n\n` +
+                `The scan was saved as a sample record so you can look at the results screen.\n\n` +
+                `Redirecting to results...`
+            : `✅ Scan uploaded & analyzed successfully!\n\n` +
+                `📊 Preliminary AI result: ${newScan.result}\n` +
+                `🎯 Model confidence: ${newScan.confidence}%\n` +
+                `🔒 Data encrypted with AES-256\n` +
+                `ℹ️ Please review the result with a qualified clinician.\n\n` +
+                `Redirecting to results...`
         );
 
         // الانتقال لصفحة النتائج
@@ -319,6 +335,9 @@ const UploadPage = () => {
             📤 Upload Medical Scan
           </h1>
           <p className="text-gray-600">Upload your medical images for secure AI-powered analysis</p>
+          <div className="mt-4">
+            <DemoNotice />
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6 md:gap-8">
@@ -515,6 +534,12 @@ const UploadPage = () => {
                 </>
               )}
             </button>
+
+            {demoMode && (
+              <div className="mt-3">
+                <DemoNotice variant="line" />
+              </div>
+            )}
 
             {/* Security Info */}
             <div className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200">

@@ -335,6 +335,11 @@ const LoginPage = () => {
               >
                 {demoText.enterHint}
               </p>
+              <p
+                className={`mt-2 text-center text-[11px] leading-relaxed ${isDark ? 'text-amber-100/80' : 'text-amber-900/80'}`}
+              >
+                {demoText.buildNote}
+              </p>
             </div>
 
             {/* Divider before the real login form */}
