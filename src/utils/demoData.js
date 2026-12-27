@@ -741,8 +741,11 @@ export const DEMO_STRINGS = {
     or: 'or',
     enter: 'Enter demo',
     enterHint: 'No backend needed. Opens the app with sample data so you can look around.',
-    badge: 'Sample data',
-    bannerNotice: 'Sample data only. No real patient records and no real medical results.',
+    badge: 'Interface demo',
+    bannerNotice:
+      'Sample data only. The detection models are not running in this published build (they run locally), so uploads here are not analysed.',
+    buildNote:
+      'This published build is the interface only: the detection models run locally on the project machine, so nothing uploaded here is analysed.',
     bannerSwitch: 'Switch view:',
     exit: 'Exit demo',
     roleNames: { doctor: 'Doctor', nurse: 'Nurse', patient: 'Patient', admin: 'Admin' },
@@ -751,8 +754,11 @@ export const DEMO_STRINGS = {
     or: 'أو',
     enter: 'دخول العرض التجريبي',
     enterHint: 'مش محتاج سيرفر. بيفتح التطبيق ببيانات تجريبية علشان تتفرج على الشاشات.',
-    badge: 'بيانات تجريبية',
-    bannerNotice: 'بيانات تجريبية فقط. مفيش سجلات مرضى حقيقية ولا نتائج طبية حقيقية.',
+    badge: 'عرض للواجهة',
+    bannerNotice:
+      'بيانات تجريبية فقط. موديلات الكشف مش شغالة في النسخة المنشورة دي (بتشتغل محليًا)، فأي رفع هنا مش بيتحلل.',
+    buildNote:
+      'النسخة المنشورة دي واجهة التطبيق بس: موديلات الكشف بتشتغل محليًا على جهاز المشروع، فأي حاجة تترفع هنا مش بتتحلل.',
     bannerSwitch: 'بدّل الشاشة:',
     exit: 'خروج من العرض',
     roleNames: { doctor: 'طبيب', nurse: 'ممرضة', patient: 'مريض', admin: 'مدير' },
