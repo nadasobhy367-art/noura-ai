@@ -1001,5 +1001,7 @@ export const getDemoWorklist = () =>
     };
   }).sort((a, b) => (a.studyDate < b.studyDate ? 1 : -1));
 
+export const demoNameAr = name => DEMO_NAME_AR[name] || name;
+
 export const getDemoStudy = scanId =>
   scanId === null || scanId === undefined ? null : DEMO_STUDIES[String(scanId)] || null;
