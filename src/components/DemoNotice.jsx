@@ -56,8 +56,8 @@ const DemoNotice = ({ variant = 'card', className = '' }) => {
       aria-label={text.badge}
       className={`rounded-2xl border border-amber-300 bg-amber-50 p-4 text-start md:p-5 ${className}`}
     >
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 shrink-0 rounded bg-amber-950 px-2 py-0.5 text-[11px] font-black uppercase tracking-wide text-amber-50">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
+        <span className="shrink-0 self-start rounded bg-amber-950 px-2 py-0.5 text-[11px] font-black uppercase tracking-wide text-amber-50 sm:mt-0.5">
           {text.badge}
         </span>
         <div className="space-y-1.5">
