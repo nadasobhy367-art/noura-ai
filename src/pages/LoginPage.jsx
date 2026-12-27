@@ -484,6 +484,18 @@ const LoginPage = () => {
 
             {/* Footer */}
             <div className={`mt-6 pt-6 border-t ${isDark ? 'border-gray-600' : 'border-gray-200'}`}>
+              {/* About the project */}
+              <div className="mb-4 text-center">
+                <Link
+                  to="/about"
+                  className={`text-sm font-medium underline-offset-2 hover:underline ${
+                    isDark ? 'text-blue-300 hover:text-blue-200' : 'text-blue-700 hover:text-blue-800'
+                  }`}
+                >
+                  {isArabic ? 'عن المشروع' : 'About the project'}
+                </Link>
+              </div>
+
               {/* Security badges */}
               <div
                 className={`mb-4 p-3 rounded-lg border text-xs text-center ${
@@ -494,7 +506,10 @@ const LoginPage = () => {
                   🔒 {t('login.securityFeatures')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {['AES-256', 'HIPAA', 'Access Control'].map(b => (
+                  {(isArabic
+                    ? ['تشفير AES-256', 'صلاحيات حسب الدور', 'سجل تدقيق']
+                    : ['AES-256', 'Role-based access', 'Audit log']
+                  ).map(b => (
                     <span
                       key={b}
                       className={`px-2 py-1 rounded text-xs ${
