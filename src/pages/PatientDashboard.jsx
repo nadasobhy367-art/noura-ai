@@ -241,7 +241,7 @@ const PatientDashboard = () => {
       description: 'Clear scan results',
     },
     {
-      label: 'AI Confidence',
+      label: 'Sample confidence',
       value: `${stats?.averageConfidence || (Array.isArray(scans) && scans.length > 0 ? Math.round(scans.reduce((sum, s) => sum + s.confidence, 0) / scans.length) : 0)}%`,
       icon: '🤖',
       color: 'purple',
@@ -986,7 +986,7 @@ const PatientDashboard = () => {
                           </div>
                           <div className="flex justify-between items-center">
                             <div className="text-sm">
-                              <span className="text-gray-600">AI Confidence: </span>
+                              <span className="text-gray-600">Sample confidence: </span>
                               <span
                                 className={`font-medium ${
                                   scan.confidence >= 95
@@ -1204,7 +1204,7 @@ const PatientDashboard = () => {
                         <th className="text-left py-3 px-4 text-gray-600 font-medium">Scan Type</th>
                         <th className="text-left py-3 px-4 text-gray-600 font-medium">Result</th>
                         <th className="text-left py-3 px-4 text-gray-600 font-medium">
-                          AI Confidence
+                          Sample confidence
                         </th>
                         <th className="text-left py-3 px-4 text-gray-600 font-medium">
                           Doctor Review
@@ -1449,7 +1449,7 @@ const PatientDashboard = () => {
                       </div>
                     </div>
                     <div>
-                      <div className="text-sm text-gray-600">AI Confidence</div>
+                      <div className="text-sm text-gray-600">Sample confidence</div>
                       <div className="font-medium text-lg">{selectedScan.confidence}%</div>
                     </div>
                   </div>
