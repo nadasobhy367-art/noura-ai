@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { secureGetItem, secureClearAll } from '../utils/securityUtils';
 import { endCurrentSession } from '../utils/analyticsService';
 import { logger } from '../utils/logger';
+import { useLanguage } from '../contexts/LanguageContext';
+import { getDemoWorklist, isDemoMode } from '../utils/demoData';
 import {
   getPatientsByDoctor,
   canDoctorAccessPatient,
@@ -13,9 +15,49 @@ import {
   getPatientScans,
 } from '../utils/dataStore';
 
+const WORKLIST_TEXT = {
+  en: {
+    tab: 'Worklist',
+    title: 'Worklist',
+    subtitle: 'Every study in this demo, newest first',
+    patient: 'Patient',
+    modality: 'Modality',
+    bodyPart: 'Body part',
+    studyDate: 'Study date',
+    status: 'Status',
+    assigned: 'Assigned to',
+    action: 'Open study',
+    awaiting: 'Awaiting review',
+    reviewed: 'Reviewed',
+    empty: 'No studies in the worklist.',
+    note: 'Sample data set. These studies are not real patients.',
+    openPending: 'Open study',
+  },
+  ar: {
+    tab: 'قائمة الفحوصات',
+    title: 'قائمة الفحوصات',
+    subtitle: 'كل الفحوصات في العرض التجريبي، الأحدث الأول',
+    patient: 'المريض',
+    modality: 'نوع الأشعة',
+    bodyPart: 'منطقة الجسم',
+    studyDate: 'تاريخ الفحص',
+    status: 'الحالة',
+    assigned: 'المسؤول',
+    action: 'افتح الفحص',
+    awaiting: 'بانتظار المراجعة',
+    reviewed: 'تمت المراجعة',
+    empty: 'مفيش فحوصات في القائمة.',
+    note: 'بيانات تجريبية. الفحوصات دي مش لمرضى حقيقيين.',
+    openPending: 'افتح الفحص',
+  },
+};
+
 const DoctorDashboard = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('all_patients');
+  const { isArabic } = useLanguage();
+  const wl = isArabic ? WORKLIST_TEXT.ar : WORKLIST_TEXT.en;
+  const [worklist, setWorklist] = useState([]);
+  const [activeTab, setActiveTab] = useState('worklist');
   const [myPatients, setMyPatients] = useState([]);
   const [allPatients, setAllPatients] = useState([]);
   const [pendingAnalyses, setPendingAnalyses] = useState([]);
@@ -98,6 +140,7 @@ const DoctorDashboard = () => {
         }));
 
       setPendingAnalyses(mockPendingAnalyses);
+      setWorklist(isDemoMode() ? getDemoWorklist() : []);
 
       // جيب طلبات الوصول
       const requests = await getDoctorAccessRequests(doctor.id);
@@ -496,6 +539,16 @@ const DoctorDashboard = () => {
           <div className="border-b border-gray-200">
             <nav className="flex space-x-8 overflow-x-auto">
               <button
+                onClick={() => setActiveTab('worklist')}
+                className={`py-3 px-1 font-medium text-sm border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === 'worklist'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                🗂 {wl.tab} ({worklist.length})
+              </button>
+              <button
                 onClick={() => setActiveTab('all_patients')}
                 className={`py-3 px-1 font-medium text-sm border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === 'all_patients'
@@ -551,6 +604,128 @@ const DoctorDashboard = () => {
 
         {/* Tab Content */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          {/* WORKLIST TAB - the landing view */}
+          {activeTab === 'worklist' && (
+            <div className="p-4 md:p-6">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">{wl.title}</h3>
+                  <p className="text-sm text-gray-500">{wl.subtitle}</p>
+                </div>
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+                  {wl.note}
+                </span>
+              </div>
+
+              {worklist.length === 0 ? (
+                <p className="py-10 text-center text-gray-600">{wl.empty}</p>
+              ) : (
+                <>
+                  <div className="space-y-3 md:hidden">
+                    {worklist.map(row => (
+                      <div key={row.scanId} className="rounded-xl border border-gray-200 p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-bold text-gray-900">{row.patientName}</p>
+                            <p className="text-xs text-gray-500">{row.patientId}</p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
+                              row.status === 'reviewed'
+                                ? 'bg-green-100 text-green-800'
+                                : 'bg-yellow-100 text-yellow-800'
+                            }`}
+                          >
+                            {row.status === 'reviewed' ? wl.reviewed : wl.awaiting}
+                          </span>
+                        </div>
+                        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-600">
+                          <dt>{wl.modality}</dt>
+                          <dd className="text-end font-medium text-gray-900">
+                            {isArabic ? row.modalityAr : row.modality}
+                          </dd>
+                          <dt>{wl.bodyPart}</dt>
+                          <dd className="text-end font-medium text-gray-900">
+                            {(isArabic ? row.bodyPartAr : row.bodyPart) +
+                              (row.laterality && row.laterality !== '—'
+                                ? ` · ${isArabic ? row.lateralityAr : row.laterality}`
+                                : '')}
+                          </dd>
+                          <dt>{wl.studyDate}</dt>
+                          <dd className="text-end font-medium text-gray-900">{row.studyDate}</dd>
+                          <dt>{wl.assigned}</dt>
+                          <dd className="text-end font-medium text-gray-900">{row.assignedTo}</dd>
+                        </dl>
+                        <button
+                          onClick={() => navigate(`/results?scan=${row.scanId}`)}
+                          className="mt-3 w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                        >
+                          {wl.action} →
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full text-start text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                          <th className="py-2 text-start font-semibold">{wl.patient}</th>
+                          <th className="py-2 text-start font-semibold">{wl.modality}</th>
+                          <th className="py-2 text-start font-semibold">{wl.bodyPart}</th>
+                          <th className="py-2 text-start font-semibold">{wl.studyDate}</th>
+                          <th className="py-2 text-start font-semibold">{wl.status}</th>
+                          <th className="py-2 text-start font-semibold">{wl.assigned}</th>
+                          <th className="py-2 text-start font-semibold"> </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {worklist.map(row => (
+                          <tr key={row.scanId} className="border-b border-gray-100 hover:bg-gray-50">
+                            <td className="py-3 pe-4">
+                              <span className="font-semibold text-gray-900">{row.patientName}</span>
+                              <span className="block text-xs text-gray-500">{row.patientId}</span>
+                            </td>
+                            <td className="py-3 pe-4 text-gray-700">
+                              {isArabic ? row.modalityAr : row.modality}
+                            </td>
+                            <td className="py-3 pe-4 text-gray-700">
+                              {(isArabic ? row.bodyPartAr : row.bodyPart) +
+                                (row.laterality && row.laterality !== '—'
+                                  ? ` · ${isArabic ? row.lateralityAr : row.laterality}`
+                                  : '')}
+                            </td>
+                            <td className="py-3 pe-4 text-gray-700">{row.studyDate}</td>
+                            <td className="py-3 pe-4">
+                              <span
+                                className={`rounded-full px-2 py-1 text-[11px] font-semibold ${
+                                  row.status === 'reviewed'
+                                    ? 'bg-green-100 text-green-800'
+                                    : 'bg-yellow-100 text-yellow-800'
+                                }`}
+                              >
+                                {row.status === 'reviewed' ? wl.reviewed : wl.awaiting}
+                              </span>
+                            </td>
+                            <td className="py-3 pe-4 text-gray-700">{row.assignedTo}</td>
+                            <td className="py-3">
+                              <button
+                                onClick={() => navigate(`/results?scan=${row.scanId}`)}
+                                className="rounded-lg border border-blue-500 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50"
+                              >
+                                {wl.action} →
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           {/* 🔥 ALL PATIENTS TAB */}
           {activeTab === 'all_patients' && (
             <div className="p-6">
@@ -1000,6 +1175,11 @@ const DoctorDashboard = () => {
                         </button>
                         <button
                           onClick={() => {
+                            const row = worklist.find(item => item.patientId === analysis.patientId);
+                            if (row) {
+                              navigate(`/results?scan=${row.scanId}`);
+                              return;
+                            }
                             const patient = myPatients.find(
                               p => p.patientId === analysis.patientId
                             );
@@ -1008,7 +1188,7 @@ const DoctorDashboard = () => {
                           className="flex-1 px-6 py-3 border-2 border-blue-500 text-blue-500 rounded-lg font-medium hover:bg-blue-50 flex items-center justify-center"
                         >
                           <span className="mr-2">👁️</span>
-                          Full Review
+                          {wl.openPending}
                         </button>
                       </div>
                     </div>
