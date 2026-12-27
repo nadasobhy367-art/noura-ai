@@ -25,7 +25,6 @@ import SettingsPage from './pages/SettingsPage';
 import HelpPage from './pages/HelpPage';
 import AppointmentsPage from './pages/AppointmentsPage';
 import AnalyticsDashboard from './pages/AnalyticsDashboard';
-import RecognitionDashboard from './pages/RecognitionDashboard';
 import AuditLogsPage from './pages/AuditLogsPage';
 import TeamManagement from './pages/TeamManagement';
 import AIChatbot from './pages/AIChatbot';
@@ -209,15 +208,6 @@ const AppShellContent: FC = () => {
                 element={
                   <ProtectedRoute allowedRoles={['admin', 'doctor']}>
                     <AnalyticsDashboard />
-                  </ProtectedRoute>
-                }
-              />
-
-              <Route
-                path="/recognition-dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['admin']}>
-                    <RecognitionDashboard />
                   </ProtectedRoute>
                 }
               />
