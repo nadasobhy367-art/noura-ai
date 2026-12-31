@@ -205,22 +205,22 @@ const AdminDashboard = () => {
 
   const handleAddUser = () => {
     alert(
-      'User creation is not connected to the backend yet. Add this endpoint first before enabling provisioning.'
+      'Accounts are created on the project’s local server build. This published demo runs on sample data, so it cannot add a user.'
     );
   };
 
   const handleUpdateUserStatus = (userId, newStatus) => {
     alert(
-      `Updating user status for ${userId} to ${newStatus} is not supported by the backend yet.`
+      `Changing the status of ${userId} to ${newStatus} needs the local server build. This published demo cannot save it.`
     );
   };
 
   const handleResetPassword = userId => {
-    alert(`Password reset for ${userId} is not connected to the backend yet.`);
+    alert(`Password reset for ${userId} needs the local server build. This published demo cannot send one.`);
   };
 
   const handleDeleteUser = userId => {
-    alert(`Deleting ${userId} is not supported by the backend yet.`);
+    alert(`Deleting ${userId} needs the local server build. This published demo cannot remove an account.`);
   };
 
   const getRoleColor = role => {
@@ -339,7 +339,7 @@ const AdminDashboard = () => {
                 className="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 border border-green-200"
                 title="Team Management"
               >
-                Team Manage
+                Team Management
               </button>
               <button
                 onClick={() => navigate('/settings')}
