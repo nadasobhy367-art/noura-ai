@@ -8,6 +8,7 @@ import {
   sanitizeInput,
 } from '../utils/securityUtils';
 import { authAPI } from '../utils/api';
+import { REAL_LOGIN_ENABLED } from '../config/api';
 import { Sun, Moon } from 'lucide-react';
 import NouraLogoFinal, { NouraLogoHero } from '../components/NouraLogo';
 import { logAuditEvent, startUserSession } from '../utils/analyticsService';
@@ -50,20 +51,25 @@ const LoginPage = () => {
   );
 
   // ── Validation ─────────────────────────────────────────────────
+  // The role prefix is shown next to the field and added on submit, so the
+  // visitor types only the number part. Typing the prefix by hand still works:
+  // it is stripped on input.
   const validateInputs = () => {
     if (!userId.trim()) return t('login.validation.enterId');
     if (!password.trim()) return t('login.validation.enterPassword');
 
-    const trimmedUserId = userId.trim().toUpperCase();
-    const expectedPrefix = rolePrefixes[role];
-    if (!trimmedUserId.startsWith(expectedPrefix))
-      return t('login.validation.idPrefix', { prefix: expectedPrefix, role: roleLabels[role] });
-
     if (password.length < 6) return t('login.validation.shortPassword');
 
-    if (!/^[A-Z]{2,3}-\d{4}-\d{3}$/.test(trimmedUserId)) return t('login.validation.invalidId');
+    if (!/^\d{4}-\d{3}$/.test(userId.trim())) return t('login.validation.invalidId');
 
     return null;
+  };
+
+  const handleUserIdChange = event => {
+    const prefix = rolePrefixes[role];
+    let value = String(event.target.value || '').toUpperCase();
+    if (value.startsWith(prefix)) value = value.slice(prefix.length);
+    setUserId(value.replace(/^[-\s]+/, ''));
   };
 
   // ── Submit ─────────────────────────────────────────────────────
@@ -77,7 +83,7 @@ const LoginPage = () => {
       return;
     }
 
-    const cleanUserId = sanitizeInput(userId.trim().toUpperCase());
+    const cleanUserId = sanitizeInput(rolePrefixes[role] + userId.trim());
     const cleanPassword = sanitizeInput(password.trim());
     setLoading(true);
 
@@ -171,7 +177,7 @@ const LoginPage = () => {
         remembered.rememberUntil &&
         new Date(remembered.rememberUntil) > new Date()
       ) {
-        setUserId(remembered.userId || '');
+        setUserId(String(remembered.userId || '').replace(/^[A-Z]{2,3}-/, ''));
         setRole(remembered.role || 'patient');
         setRememberDevice(true);
       }
@@ -353,6 +359,25 @@ const LoginPage = () => {
               <div className={`h-px flex-1 ${isDark ? 'bg-gray-600' : 'bg-gray-200'}`} />
             </div>
 
+            {!REAL_LOGIN_ENABLED && (
+              <div
+                className={`mb-6 rounded-lg border p-3 text-xs leading-relaxed ${
+                  isDark
+                    ? 'border-slate-500 bg-slate-700/60 text-slate-200'
+                    : 'border-slate-300 bg-slate-50 text-slate-700'
+                }`}
+              >
+                <strong className="mb-1 block text-sm">
+                  {isArabic
+                    ? 'الدخول الحقيقي واستعادة كلمة المرور مش متاحين في النسخة المنشورة'
+                    : 'Real sign-in and password reset are not available in this published build'}
+                </strong>
+                {isArabic
+                  ? 'الاتنين محتاجين سيرفر المشروع المحلي، وهو مش شغال على الموقع ده. استخدمي زر «Enter demo» فوق عشان تتفرجي على الشاشات ببيانات تجريبية.'
+                  : 'Both need the project’s local server, which is not running on this site. Use Enter demo above to look around with sample data.'}
+              </div>
+            )}
+
             {/* Error */}
             {error && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-center text-sm">
@@ -402,8 +427,8 @@ const LoginPage = () => {
                   <input
                     type="text"
                     value={userId}
-                    onChange={e => setUserId(e.target.value)}
-                    disabled={loading}
+                    onChange={handleUserIdChange}
+                    disabled={loading || !REAL_LOGIN_ENABLED}
                     className={`${inputClass} pl-12`}
                     placeholder={t('login.idPlaceholder')}
                     required
@@ -423,7 +448,7 @@ const LoginPage = () => {
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  disabled={loading}
+                  disabled={loading || !REAL_LOGIN_ENABLED}
                   className={inputClass}
                   placeholder={t('login.passwordPlaceholder')}
                   required
@@ -450,18 +475,31 @@ const LoginPage = () => {
                     {t('login.rememberDevice')}
                   </label>
                 </div>
-                <Link
-                  to="/forgot-password"
-                  className="text-sm text-blue-500 hover:text-blue-600 hover:underline"
-                >
-                  {t('login.forgotPassword')}
-                </Link>
+                {REAL_LOGIN_ENABLED ? (
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm text-blue-500 hover:text-blue-600 hover:underline"
+                  >
+                    {t('login.forgotPassword')}
+                  </Link>
+                ) : (
+                  <span
+                    className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                    title={
+                      isArabic
+                        ? 'استعادة كلمة المرور مش متاحة في النسخة المنشورة'
+                        : 'Password reset is not available in this published build'
+                    }
+                  >
+                    {t('login.forgotPassword')}
+                  </span>
+                )}
               </div>
 
               {/* Submit */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !REAL_LOGIN_ENABLED}
                 className="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-3 rounded-lg
                   font-medium hover:shadow-lg transition-all disabled:opacity-70 disabled:cursor-not-allowed
                   flex items-center justify-center text-sm"
