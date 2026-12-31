@@ -58,7 +58,7 @@ const AnalyticsDashboard = () => {
     {
       label: 'Active Sessions',
       value: String(activeUsers),
-      change: 'Live now',
+      change: 'From the audit log',
       icon: '🟢',
       color: 'blue',
     },
