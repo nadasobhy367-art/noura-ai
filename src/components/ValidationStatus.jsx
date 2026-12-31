@@ -3,13 +3,13 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { VALIDATION_STATUS } from '../data/reportData';
 
 /**
- * The empty validation place.
+ * The validation place.
  *
  * A radiologist said she would only fully trust the model once she saw its
  * sensitivity and specificity next to an expert radiologist's own reads. Those
- * figures do not exist, so this card shows the shape of the evidence without
- * inventing any of it. Keep it empty until real validation work produces the
- * numbers.
+ * figures do not exist, so the card shows what the book does measure (Table
+ * 2.7, on public research datasets) and leaves every row it cannot answer as
+ * "Not measured". Never put a number in those rows to fill them.
  */
 const ValidationStatus = ({ className = '' }) => {
   const { isArabic } = useLanguage();
@@ -30,7 +30,40 @@ const ValidationStatus = ({ className = '' }) => {
 
       <p className="text-sm leading-relaxed text-rose-950">{text.lead}</p>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-rose-200 bg-white">
+      <div className="mt-4 rounded-xl border border-rose-200 bg-white p-4">
+        <h3 className="mb-1 text-sm font-bold text-rose-950">{text.resultsTitle}</h3>
+        <p className="mb-3 text-xs leading-relaxed text-gray-700">{text.resultsNote}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-start text-xs">
+            <thead>
+              <tr className="text-[11px] uppercase tracking-wide text-gray-500">
+                <th className="py-1 pe-3 text-start font-semibold">{text.resultsCols.model}</th>
+                <th className="py-1 pe-3 text-start font-semibold">{text.resultsCols.precision}</th>
+                <th className="py-1 pe-3 text-start font-semibold">{text.resultsCols.recall}</th>
+                <th className="py-1 pe-3 text-start font-semibold">{text.resultsCols.map50}</th>
+                <th className="py-1 pe-3 text-start font-semibold">{text.resultsCols.map5095}</th>
+                <th className="py-1 text-start font-semibold">{text.resultsCols.test}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {text.results.map(r => (
+                <tr key={r.model} className="border-t border-rose-100">
+                  <td className="py-1.5 pe-3 font-semibold text-gray-800">{r.model}</td>
+                  <td className="py-1.5 pe-3 font-mono text-gray-700">{r.precision}</td>
+                  <td className="py-1.5 pe-3 font-mono text-gray-700">{r.recall}</td>
+                  <td className="py-1.5 pe-3 font-mono text-gray-700">{r.map50}</td>
+                  <td className="py-1.5 pe-3 font-mono text-gray-700">{r.map5095}</td>
+                  <td className="py-1.5 font-mono text-gray-700">{r.test}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 className="mt-4 mb-2 text-sm font-bold text-rose-950">{text.missingTitle}</h3>
+
+      <div className="overflow-hidden rounded-xl border border-rose-200 bg-white">
         <table className="w-full text-start text-sm">
           <tbody>
             {text.rows.map(row => (
