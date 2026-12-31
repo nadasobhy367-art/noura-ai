@@ -58,7 +58,7 @@ const HelpPage = () => {
         faqs: [
           {
             q: 'ما مدى أمان بياناتي الطبية؟',
-            a: 'البيانات الحساسة بتتشفر بـ AES-256 على جهازك قبل الإرسال. النسخة المنشورة دي عرض للواجهة على بيانات تجريبية، مش نظام مستشفى معتمد.',
+            a: 'النسخة المنشورة دي عرض للواجهة على بيانات تجريبية، ومفيش فيها سيرفر بيستقبل حاجة. أي حاجة بتتحفظ بتتخزن في المتصفح بس، ومش نظام مستشفى معتمد.',
           },
           {
             q: 'ما دقة تحليل الذكاء الاصطناعي؟',
@@ -133,7 +133,7 @@ const HelpPage = () => {
         faqs: [
           {
             q: 'How secure is my medical data?',
-            a: 'Sensitive fields are encrypted with AES-256 in the browser before sending. This published build is an interface demo running on sample data, not a certified hospital system.',
+            a: 'This published build is an interface demo running on sample data: there is no server receiving anything, so what you save stays in this browser. It is not a certified hospital system.',
           },
           {
             q: 'How accurate is the AI analysis?',
