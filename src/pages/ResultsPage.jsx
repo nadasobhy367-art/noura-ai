@@ -593,8 +593,8 @@ const ResultsPage = () => {
                     ) : (
                       <>
                         Showing results for Scan ID: {scanData.id} • Uploaded:{' '}
-                        {formatDate(scanData.date)} • This data updates in real-time across all
-                        pages
+                        {formatDate(scanData.date)} • These values come from the records saved in
+                        this browser
                       </>
                     )}
                   </p>
