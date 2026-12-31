@@ -56,7 +56,7 @@ const PatientDashboard = () => {
       id: 3,
       type: 'doctor',
       title: 'Follow-up with Dr. Ahmed',
-      date: '2026-04-10',
+      date: '2027-05-18',
       priority: 'high',
       icon: '👨‍⚕️',
       description: 'Discuss recent scan results',
@@ -75,20 +75,22 @@ const PatientDashboard = () => {
   ]);
 
   // ==================== TRENDS & ANALYTICS ====================
-  const trends = [
-    { month: 'Jan', year: 2026, result: 'Normal', confidence: 97.5 },
-    { month: 'Feb', year: 2026, result: 'Follow-up', confidence: 92.3 },
-    { month: 'Mar', year: 2026, result: 'Normal', confidence: 98.7 },
-    { month: 'Apr', year: 2026, result: 'Normal', confidence: 96.8 },
-    { month: 'Jun', year: 2026, result: 'Normal', confidence: 97.2 },
-    { month: 'Sep', year: 2026, result: 'Normal', confidence: 98.1 },
-  ];
+  // The trend chart reads the same scans as the history below it.
+  const trends = (Array.isArray(scans) ? scans : [])
+    .slice()
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .map(scan => ({
+      month: new Date(scan.date).toLocaleDateString('en-US', { month: 'short' }),
+      year: new Date(scan.date).getFullYear(),
+      result: scan.result,
+      confidence: scan.confidence,
+    }));
 
   // ==================== APPOINTMENTS ====================
   const appointments = [
     {
       id: 1,
-      date: '2026-04-10',
+      date: '2027-05-18',
       time: '10:00 AM',
       type: 'Follow-up Consultation',
       doctor: 'Dr. Ahmed Mahmoud',
@@ -97,7 +99,7 @@ const PatientDashboard = () => {
     },
     {
       id: 2,
-      date: '2026-04-25',
+      date: '2027-06-02',
       time: '2:30 PM',
       type: 'Routine Check-up',
       doctor: 'Dr. Ahmed Mahmoud',
@@ -433,10 +435,13 @@ const PatientDashboard = () => {
     }
   };
 
-  const getRiskIndicator = score => {
-    if (score <= 20) return { color: 'green', label: 'Low Risk' };
-    if (score <= 50) return { color: 'yellow', label: 'Medium Risk' };
-    return { color: 'red', label: 'High Risk' };
+  // The label follows the assessment itself, so the badge, the score and the
+  // health summary can never show two different levels.
+  const getRiskIndicator = level => {
+    if (level === 'High') return { color: 'red', label: 'High Risk' };
+    if (level === 'Medium') return { color: 'yellow', label: 'Medium Risk' };
+    if (level === 'Unknown') return { color: 'gray', label: 'Risk not assessed' };
+    return { color: 'green', label: 'Low Risk' };
   };
 
   const getCardColorClasses = color => {
@@ -469,7 +474,35 @@ const PatientDashboard = () => {
     }
   };
 
-  const riskInfo = getRiskIndicator(healthProfile.riskScore);
+  const riskInfo = getRiskIndicator(healthProfile.riskLevel);
+
+  const today = new Date();
+  const nextScreeningDate = healthProfile.nextRecommended
+    ? new Date(healthProfile.nextRecommended)
+    : null;
+  const screeningStatus =
+    nextScreeningDate && nextScreeningDate < today
+      ? {
+          onTrack: false,
+          label: 'Overdue',
+          note: `The next screening was due ${formatDate(healthProfile.nextRecommended)}. Book a new one.`,
+        }
+      : {
+          onTrack: true,
+          label: 'On Track',
+          note: nextScreeningDate
+            ? `The next screening is due ${formatDate(healthProfile.nextRecommended)}.`
+            : 'No screening date recorded yet.',
+        };
+
+  const selfExamNextDue = healthProfile.lastSelfExam
+    ? new Date(
+        new Date(healthProfile.lastSelfExam).setMonth(
+          new Date(healthProfile.lastSelfExam).getMonth() + 1
+        )
+      )
+    : null;
+  const selfExamOverdue = selfExamNextDue ? selfExamNextDue < today : false;
 
   // ==================== RENDER LOADING ====================
   if (loading) {
@@ -745,12 +778,17 @@ const PatientDashboard = () => {
                 <div className="flex items-center">
                   <div className="w-full bg-gray-200 rounded-full h-2.5">
                     <div
-                      className="bg-green-500 h-2.5 rounded-full"
-                      style={{ width: '100%' }}
+                      className={`${screeningStatus.onTrack ? 'bg-green-500' : 'bg-amber-500'} h-2.5 rounded-full`}
+                      style={{ width: screeningStatus.onTrack ? '100%' : '45%' }}
                     ></div>
                   </div>
-                  <span className="ml-2 text-sm font-medium text-green-600">On Track</span>
+                  <span
+                    className={`ml-2 text-sm font-medium ${screeningStatus.onTrack ? 'text-green-600' : 'text-amber-600'}`}
+                  >
+                    {screeningStatus.label}
+                  </span>
                 </div>
+                <p className="mt-2 text-xs text-gray-500">{screeningStatus.note}</p>
               </div>
             </div>
 
@@ -770,7 +808,10 @@ const PatientDashboard = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Next Due</span>
-                  <span className="font-medium">April 1, 2026</span>
+                  <span className={`font-medium ${selfExamOverdue ? 'text-amber-600' : ''}`}>
+                    {selfExamNextDue ? formatDate(selfExamNextDue.toISOString()) : 'Not scheduled'}
+                    {selfExamOverdue ? ' (overdue)' : ''}
+                  </span>
                 </div>
               </div>
               <button className="mt-6 w-full py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-medium hover:shadow-lg">
@@ -1065,7 +1106,7 @@ const PatientDashboard = () => {
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">Risk Assessment</div>
-                          <div className="text-gray-600">{healthProfile.riskLevel} Risk</div>
+                          <div className="text-gray-600">{riskInfo.label}</div>
                         </div>
                       </div>
                     </div>
@@ -1078,8 +1119,8 @@ const PatientDashboard = () => {
                         <div>
                           <div className="font-medium text-gray-900">Next Appointment</div>
                           <div className="text-gray-600">
-                            {appointments.length > 0
-                              ? formatDate(appointments[0].date)
+                            {healthProfile.nextRecommended
+                              ? formatDate(healthProfile.nextRecommended)
                               : 'Not scheduled'}
                           </div>
                         </div>
