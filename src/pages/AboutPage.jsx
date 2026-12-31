@@ -16,12 +16,25 @@ import DemoNotice from '../components/DemoNotice';
 const MODELS = [
   {
     key: 'brain',
-    en: { name: 'Brain', modality: 'MRI', classes: 'Glioma, Meningioma, Pituitary tumour, Normal', images: '3,063' },
-    ar: { name: 'المخ', modality: 'رنين مغناطيسي', classes: 'جليوما، ميننجيوما، ورم الغدة النخامية، طبيعي', images: '3,063' },
-    precision: '0.884',
-    recall: '0.848',
-    map50: '0.863',
-    map5095: '0.648',
+    en: {
+      name: 'Brain',
+      modality: 'MRI',
+      classes: 'Glioma, Meningioma, Pituitary tumour, Normal',
+      images: '3,063',
+      dataset: 'Brain tumour MRI, via Roboflow',
+    },
+    ar: {
+      name: 'المخ',
+      modality: 'رنين مغناطيسي',
+      classes: 'جليوما، ميننجيوما، ورم الغدة النخامية، طبيعي',
+      images: '3,063',
+      dataset: 'صور رنين لأورام المخ، من Roboflow',
+    },
+    precision: '0.88353',
+    recall: '0.84795',
+    map50: '0.86285',
+    map5095: '0.64844',
+    split: { train: '2,810', valid: '203', test: '50' },
   },
   {
     key: 'lung',
@@ -30,26 +43,42 @@ const MODELS = [
       modality: 'CT',
       classes: 'Adenocarcinoma, Squamous cell carcinoma, Large cell carcinoma, Benign, Normal',
       images: '1,902',
+      dataset: 'Chest CT scan, via Roboflow',
     },
     ar: {
       name: 'الرئة',
       modality: 'أشعة مقطعية',
       classes: 'سرطان غدي، سرطان حرشفي الخلايا، سرطان الخلايا الكبيرة، حميد، طبيعي',
       images: '1,902',
+      dataset: 'أشعة مقطعية للصدر، من Roboflow',
     },
-    precision: '0.808',
-    recall: '0.785',
-    map50: '0.862',
-    map5095: '0.558',
+    precision: '0.80821',
+    recall: '0.78511',
+    map50: '0.86221',
+    map5095: '0.55835',
+    split: { train: '1,000', valid: '613', test: '289' },
   },
   {
     key: 'breast',
-    en: { name: 'Breast', modality: 'Ultrasound (BUSI)', classes: 'Benign, Malignant', images: '4,846' },
-    ar: { name: 'الثدي', modality: 'موجات فوق صوتية (BUSI)', classes: 'حميد، خبيث', images: '4,846' },
-    precision: '0.841',
-    recall: '0.778',
-    map50: '0.772',
-    map5095: '0.511',
+    en: {
+      name: 'Breast',
+      modality: 'Ultrasound (BUSI)',
+      classes: 'Benign, Malignant',
+      images: '4,846',
+      dataset: 'BUSI breast ultrasound, via Roboflow and Kaggle',
+    },
+    ar: {
+      name: 'الثدي',
+      modality: 'موجات فوق صوتية (BUSI)',
+      classes: 'حميد، خبيث',
+      images: '4,846',
+      dataset: 'BUSI موجات فوق صوتية للثدي، من Roboflow وكاجل',
+    },
+    precision: '0.84091',
+    recall: '0.77759',
+    map50: '0.77246',
+    map5095: '0.51111',
+    split: { train: '4,522', valid: '130', test: '194' },
   },
   {
     key: 'skin',
@@ -58,17 +87,20 @@ const MODELS = [
       modality: 'Dermoscopy (HAM10000-derived)',
       classes: 'Melanoma, Melanocytic nevus, Basal cell carcinoma, Actinic keratosis, Benign keratosis, Dermatofibroma, Squamous cell carcinoma, Vascular lesion',
       images: '1,600',
+      dataset: 'HAM10000-derived dermoscopy, via Roboflow',
     },
     ar: {
       name: 'الجلد',
       modality: 'تصوير جلدي مجهري (مشتق من HAM10000)',
       classes: 'ميلانوما، وحمة ميلانينية، سرطان الخلايا القاعدية، تقرّن أكتيني، تقرّن حميد، ليفومة جلدية، سرطان حرشفي الخلايا، آفة وعائية',
       images: '1,600',
+      dataset: 'تصوير جلدي مجهري مشتق من HAM10000، من Roboflow',
     },
-    precision: '0.751',
-    recall: '0.658',
-    map50: '0.678',
-    map5095: '0.417',
+    precision: '0.75112',
+    recall: '0.65767',
+    map50: '0.67801',
+    map5095: '0.41695',
+    split: { train: '1,119', valid: '321', test: '160' },
   },
 ];
 
@@ -122,9 +154,14 @@ const CONTENT = {
     precision: 'Precision',
     recall: 'Recall',
     modelsNote:
-      'Figures are quoted from Table 2.7 and the dataset tables in the project book, measured on that project\'s own validation and test splits. They have not been re-measured here, and they are not results of the published demo build.',
+      'These are the figures in Table 2.7 of the project book: training and test results on public research datasets. The book does not say which split each figure was measured on, and none of them has been re-measured for this site. They are not clinical validation: no clinician has reviewed these outputs, and there is no comparison against radiologist reads.',
+    datasetTitle: 'The datasets behind those numbers',
+    dataset: 'Dataset',
+    train: 'Train',
+    valid: 'Validation',
+    test: 'Test',
     datasetNote:
-      'Training data: four public research datasets, annotated in YOLO format. Brain MRI 3,063 images, lung CT 1,902, breast ultrasound (BUSI) 4,846, skin dermoscopy 1,600. Training stopped early at about epoch 320 of a 400-epoch limit.',
+      'Four public research datasets, annotated in YOLO format and split into train, validation and test. The test sets are small: 50 images for brain, 160 for skin, 194 for breast and 289 for lung. Read the results with that in mind. Training stopped early at about epoch 320 of a 400-epoch limit.',
 
     archTitle: 'How the pieces fit together',
     arch: [
@@ -166,7 +203,6 @@ const CONTENT = {
       'Input validation on every form, and DOMPurify sanitisation of user text',
       'XSS prevention through React escaping, with dangerouslySetInnerHTML not used anywhere',
       'CSRF resistance by design: the token travels in the Authorization header, not a cookie',
-      'AES-256 client-side encryption of sensitive fields before they leave the browser',
       'Audit logging of sign-ins, uploads and security events, with IP address and severity',
       'Security headers, and error messages that never expose internals',
     ],
@@ -223,9 +259,14 @@ const CONTENT = {
     precision: 'الدقة',
     recall: 'الاستدعاء',
     modelsNote:
-      'الأرقام منقولة من الجدول 2.7 وجداول مجموعات البيانات في كتاب المشروع، ومقيسة على مجموعات التحقق والاختبار الخاصة بالمشروع. مش معاد قياسها هنا، ومش نتائج النسخة التجريبية المنشورة.',
+      'الأرقام دي من الجدول 2.7 في كتاب المشروع: نتائج تدريب واختبار على مجموعات بيانات بحثية متاحة. الكتاب مش بيقول كل رقم اتقاس على أنهي تقسيمة، ومفيش رقم منهم اتعاد قياسه للنسخة دي. وهي مش تحقق إكلينيكي: مفيش طبيب راجع المخرجات دي، ومفيش مقارنة بقراءات راديولوجيين.',
+    datasetTitle: 'مجموعات البيانات اللي ورا الأرقام دي',
+    dataset: 'مجموعة البيانات',
+    train: 'تدريب',
+    valid: 'تحقق',
+    test: 'اختبار',
     datasetNote:
-      'بيانات التدريب: أربع مجموعات بيانات بحثية متاحة، معلَّمة بصيغة YOLO. رنين المخ 3,063 صورة، أشعة الرئة المقطعية 1,902، موجات الثدي (BUSI) 4,846، تصوير الجلد 1,600. التدريب وقف مبكرًا عند حوالي الحقبة 320 من حد 400 حقبة.',
+      'أربع مجموعات بيانات بحثية متاحة، معلَّمة بصيغة YOLO ومقسّمة لتدريب وتحقق واختبار. مجموعات الاختبار صغيرة: 50 صورة للمخ، 160 للجلد، 194 للثدي، و289 للرئة. خد ده في الحسبان وأنت بتقرا الأرقام. والتدريب وقف مبكرًا عند حوالي الحقبة 320 من حد 400 حقبة.',
 
     archTitle: 'إزاي الأجزاء بتشتغل مع بعض',
     arch: [
@@ -266,7 +307,6 @@ const CONTENT = {
       'تحقق من صحة كل المدخلات، وتنقية نص المستخدم بـ DOMPurify',
       'منع XSS عن طريق تهريب React، وdangerouslySetInnerHTML مش مستخدم في أي مكان',
       'مقاومة CSRF بالتصميم: التوكن بيمشي في هيدر Authorization، مش في كوكي',
-      'تشفير AES-256 على جهة العميل للبيانات الحساسة قبل ما تسيب المتصفح',
       'تسجيل تدقيق لتسجيلات الدخول والرفع وأحداث الأمان، مع عنوان IP ودرجة الخطورة',
       'هيدرات أمان، ورسائل أخطاء مش بتكشف تفاصيل داخلية',
     ],
@@ -437,6 +477,73 @@ const AboutPage = () => {
             </table>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{c.modelsNote}</p>
+
+          <h3 className="mt-6 mb-2 text-base font-bold text-gray-900 dark:text-white">{c.datasetTitle}</h3>
+          {/* Phones: one card per dataset, so the split sizes are not off-screen */}
+          <div className="space-y-3 md:hidden">
+            {MODELS.map(m => {
+              const label = isArabic ? m.ar : m.en;
+              return (
+                <div
+                  key={m.key}
+                  className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-base font-bold text-gray-900 dark:text-white">{label.name}</p>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{label.dataset}</span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.train}</dt>
+                      <dd className="font-mono text-gray-800 dark:text-gray-200">{m.split.train}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.valid}</dt>
+                      <dd className="font-mono text-gray-800 dark:text-gray-200">{m.split.valid}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.test}</dt>
+                      <dd className="font-mono font-semibold text-gray-900 dark:text-white">{m.split.test}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.images}</dt>
+                      <dd className="font-mono text-gray-800 dark:text-gray-200">{label.images}</dd>
+                    </div>
+                  </dl>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 md:block">
+            <table className="w-full min-w-[620px] border-collapse text-sm">
+              <thead>
+                <tr className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                  <th className="px-3 py-3 text-start font-semibold">{c.model}</th>
+                  <th className="px-3 py-3 text-start font-semibold">{c.dataset}</th>
+                  <th className="px-3 py-3 text-start font-semibold">{c.train}</th>
+                  <th className="px-3 py-3 text-start font-semibold">{c.valid}</th>
+                  <th className="px-3 py-3 text-start font-semibold">{c.test}</th>
+                  <th className="px-3 py-3 text-start font-semibold">{c.images}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MODELS.map(m => {
+                  const label = isArabic ? m.ar : m.en;
+                  return (
+                    <tr key={m.key} className="border-t border-gray-100 dark:border-gray-700">
+                      <td className="px-3 py-3 font-semibold text-gray-900 dark:text-white">{label.name}</td>
+                      <td className="px-3 py-3 text-gray-600 dark:text-gray-300">{label.dataset}</td>
+                      <td className="px-3 py-3 font-mono text-gray-800 dark:text-gray-200">{m.split.train}</td>
+                      <td className="px-3 py-3 font-mono text-gray-800 dark:text-gray-200">{m.split.valid}</td>
+                      <td className="px-3 py-3 font-mono text-gray-800 dark:text-gray-200">{m.split.test}</td>
+                      <td className="px-3 py-3 font-mono text-gray-800 dark:text-gray-200">{label.images}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           <p className="mt-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{c.datasetNote}</p>
         </section>
 
