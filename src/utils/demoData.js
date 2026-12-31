@@ -19,6 +19,26 @@ const DEMO_FLAG_KEY = 'noura_demo_mode';
 const DEMO_TOKEN = 'demo-session-no-backend';
 const DEMO_SESSION_ID = 'DEMO-SESSION-0001';
 const TOKEN_KEY = 'auth_token';
+const DEMO_STATE_KEY = 'noura_demo_state';
+
+// Anything the visitor changes in the demo (an access request they send, a
+// review they confirm) is kept for the browser session, so it survives moving
+// between screens and switching role.
+const readDemoState = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(DEMO_STATE_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+};
+
+const writeDemoState = state => {
+  try {
+    sessionStorage.setItem(DEMO_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // storage unavailable - the demo still works for this page view
+  }
+};
 
 // ==================== FLAG / SESSION ====================
 
@@ -324,7 +344,7 @@ const DEMO_MESSAGES = [
   },
 ];
 
-const DEMO_AUDIT_LOGS = [
+const DEMO_AUDIT_ROWS = [
   [
     'LOGIN',
     'success',
@@ -400,6 +420,32 @@ const DEMO_AUDIT_LOGS = [
   };
 });
 
+// One upload event per study in the worklist, dated the day that study was
+// taken, so the audit log and the study list agree on how many studies exist.
+const DEMO_AUDIT_UPLOADS = DEMO_SCANS.map((scan, index) => {
+  const patient = DEMO_PATIENTS.find(item => item.patientId === scan.patientId) || null;
+  return {
+    id: `demo-log-upload-${scan.id}`,
+    timestamp: new Date(`${scan.date}T09:${20 + index}:00.000Z`).toISOString(),
+    userId: patient?.userId || scan.patientId,
+    userName: patient?.name || 'Sample patient',
+    role: 'nurse',
+    action: 'UPLOAD_SCAN',
+    status: 'success',
+    details: `Uploaded ${String(scan.scanType).replace('Sample ', '')} scan (${scan.id})`,
+    ip: `10.0.0.${40 + index}`,
+    device: index % 3 === 0 ? 'Mobile' : 'Desktop',
+    route: '/',
+    sessionId: DEMO_SESSION_ID,
+    metadata: {},
+    sample: true,
+  };
+});
+
+const DEMO_AUDIT_LOGS = [...DEMO_AUDIT_ROWS, ...DEMO_AUDIT_UPLOADS].sort(
+  (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+);
+
 // ==================== SESSION HELPERS ====================
 
 export const getAllDemoUsers = () => [
@@ -446,8 +492,16 @@ export const startDemoSession = (role = 'doctor') => {
 
 // ==================== SAMPLE DATA LOOKUPS ====================
 
-let demoScans = DEMO_SCANS.map(scan => ({ ...scan }));
-let demoRequests = DEMO_ACCESS_REQUESTS.map(request => ({ ...request }));
+const storedDemoState = readDemoState();
+
+let demoScans = (Array.isArray(storedDemoState.scans) ? storedDemoState.scans : DEMO_SCANS).map(
+  scan => ({ ...scan })
+);
+let demoRequests = (
+  Array.isArray(storedDemoState.requests) ? storedDemoState.requests : DEMO_ACCESS_REQUESTS
+).map(request => ({ ...request }));
+
+const persistDemoState = () => writeDemoState({ scans: demoScans, requests: demoRequests });
 
 const scansForPatient = patientId =>
   demoScans
@@ -554,6 +608,7 @@ export const resolveDemoRequest = (path, options = {}) => {
         sample: true,
       };
       demoRequests = [request, ...demoRequests];
+      persistDemoState();
       return { request };
     }
     return { requests: demoRequests };
@@ -635,6 +690,7 @@ export const resolveDemoRequest = (path, options = {}) => {
       demoScans = demoScans.map(item =>
         String(item.id) === String(id) ? { ...item, ...body } : item
       );
+      persistDemoState();
       return { scan: demoScans.find(item => String(item.id) === String(id)) || scan };
     }
     if (method === 'DELETE') return { ok: true };
@@ -713,13 +769,20 @@ export const resolveDemoAnalytics = path => {
   }
 
   if (cleanPath === '/analytics/summary') {
+    // Counted from the audit log itself, so the summary and the log cannot
+    // disagree about how many uploads or logins happened.
+    const uploadsCount = DEMO_AUDIT_LOGS.filter(log => log.action === 'UPLOAD_SCAN').length;
+    const successLogins = DEMO_AUDIT_LOGS.filter(
+      log => log.action === 'LOGIN' && log.status === 'success'
+    ).length;
+    const failedLogins = DEMO_AUDIT_LOGS.filter(log => log.action === 'LOGIN_FAILED').length;
     return {
       summary: {
-        totalEvents: DEMO_AUDIT_LOGS.length * 12,
+        totalEvents: DEMO_AUDIT_LOGS.length,
         activeUsers: 3,
-        successLogins: 42,
-        failedLogins: 3,
-        uploadsCount: 18,
+        successLogins,
+        failedLogins,
+        uploadsCount,
         peakHour: { hour: '11:00', logins: 5 },
       },
       hourlyLoad: DEMO_HOURLY_LOAD,
