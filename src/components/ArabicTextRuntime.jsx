@@ -425,6 +425,15 @@ const exactText = {
   Result: 'النتيجة',
   Notify: 'إخطار',
   'Supports: DICOM, JPEG, PNG • Max 10MB': 'يدعم: DICOM و JPEG و PNG • الحد الأقصى 10MB',
+  'Patient *': 'المريض *',
+  'This scan is filed under the patient above, not under you.':
+    'الفحص ده بيتسجل باسم المريض اللي فوق، مش باسمك.',
+  'Choose the patient this scan belongs to.': 'اختاري المريض اللي الفحص بتاعه.',
+  'Loading patients…': 'جاري تحميل المرضى…',
+  'Uploaded image': 'الصورة المرفوعة',
+  'The file that was uploaded. No model ran on this published build, so no finding is drawn on it.':
+    'ده الملف اللي اترفع. مفيش موديل اشتغل على النسخة المنشورة، فمفيش نتيجة مرسومة عليه.',
+
   'Dr. Ahmed': 'د. أحمد',
   'Not a route to care': 'مش قناة رعاية',
   '📨 Notification Access': '📨 وصول الإشعارات',
@@ -607,7 +616,10 @@ const phraseText = [
     'Regular screenings and early detection are important for cancer awareness and overall health. Our AI-powered system helps you stay on track with personalized reminders and insights.',
     'الفحوصات المنتظمة والاكتشاف المبكر مهمان للتوعية بالسرطان والصحة العامة. يساعدك نظامنا المدعوم بالذكاء الاصطناعي على المتابعة من خلال تذكيرات ورؤى مخصصة.',
   ],
-  ['For emergencies, call your local emergency number', 'في حالات الطوارئ، اتصل برقم الطوارئ المحلي في بلدك'],
+  [
+    'For emergencies, call your local emergency number',
+    'في حالات الطوارئ، اتصل برقم الطوارئ المحلي في بلدك',
+  ],
   [
     'Same payload shape your backend can send directly',
     'نفس شكل البيانات الذي يستطيع الخادم إرساله مباشرة',
