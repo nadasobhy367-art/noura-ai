@@ -3,7 +3,7 @@ import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { ProtectedRoute } from './contexts/AuthContext';
+import { ProtectedRoute, useAuth } from './contexts/AuthContext';
 import LanguageToggle from './components/LanguageToggle';
 import LogoutGear from './components/LogoutGear';
 import ArabicTextRuntime from './components/ArabicTextRuntime';
@@ -53,6 +53,21 @@ const RoleBasedRedirect: FC = () => {
 };
 
 /**
+ * Language switch and the sign-out button. Sign out only exists once someone
+ * is signed in, so the login screen never shows it.
+ */
+const TopControls: FC = () => {
+  const { user } = useAuth();
+
+  return (
+    <div className="language-toggle-anchor fixed top-4 right-4 z-[1000] flex items-center gap-3">
+      <LanguageToggle />
+      {user ? <LogoutGear /> : null}
+    </div>
+  );
+};
+
+/**
  * Loading screen component
  */
 const LoadingScreen: FC = () => {
@@ -93,10 +108,7 @@ const AppShellContent: FC = () => {
           <div className="App">
             <ArabicTextRuntime />
             <DemoModeBanner />
-            <div className="language-toggle-anchor fixed top-4 right-4 z-[1000] flex items-center gap-3">
-              <LanguageToggle />
-              <LogoutGear />
-            </div>
+            <TopControls />
             <Routes>
               {/* Public Routes */}
               <Route path="/login" element={<LoginPage />} />
