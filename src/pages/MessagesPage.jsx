@@ -610,7 +610,7 @@ const MessagesPage = () => {
                       <div className="mt-3 text-xs text-gray-500">
                         <span className="flex items-center">
                           <span className="mr-1">🔐</span>
-                          Messages are end-to-end encrypted
+                          Messages in this build are sample data
                         </span>
                       </div>
                     </div>
@@ -649,8 +649,8 @@ const MessagesPage = () => {
                   <span className="text-xl">🔐</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-gray-900">End-to-End Encryption</h4>
-                  <p className="text-gray-600 text-sm">AES-256 encryption for all messages</p>
+                  <h4 className="font-bold text-gray-900">Demo messages</h4>
+                  <p className="text-gray-600 text-sm">Sample conversations, not real messages</p>
                 </div>
               </div>
             </div>
