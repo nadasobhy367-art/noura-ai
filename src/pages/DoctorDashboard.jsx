@@ -6,6 +6,8 @@ import { logger } from '../utils/logger';
 import { useLanguage } from '../contexts/LanguageContext';
 import { getDemoWorklist, isDemoMode } from '../utils/demoData';
 import { hasFollowUp } from '../data/followUpData';
+import { deriveRiskAssessment } from '../utils/riskAssessment';
+import { scansAPI } from '../utils/api';
 import {
   getPatientsByDoctor,
   canDoctorAccessPatient,
@@ -77,6 +79,7 @@ const DoctorDashboard = () => {
   const [loading, setLoading] = useState(true);
   // const [selectedPatient, setSelectedPatient] = useState(null);
   const [myAccessRequests, setMyAccessRequests] = useState([]);
+  const [reviewNotice, setReviewNotice] = useState('');
 
   // 🔥 Patient Details Modal
   const [showPatientDetailsModal, setShowPatientDetailsModal] = useState(false);
@@ -111,25 +114,42 @@ const DoctorDashboard = () => {
       const myPatientsData = await getPatientsByDoctor(doctor.id);
       logger.debug('My Patients:', myPatientsData);
 
+      // One source for studies: the same worklist the tab shows. Risk, result
+      // and confidence come from the patient's newest study, so this screen and
+      // the patient's own dashboard cannot disagree.
+      const worklistRows = isDemoMode() ? getDemoWorklist() : [];
+      setWorklist(worklistRows);
+
       // Format my patients
-      const formattedMyPatients = myPatientsData.map(patient => ({
-        id: patient.id,
-        patientId: patient.patientId,
-        name: patient.name,
-        age: patient.age,
-        lastScan: patient.lastVisit,
-        riskLevel: 'Low',
-        aiResult: 'Normal',
-        aiConfidence: 98.7,
-        doctorNotes: '',
-        status: 'reviewed',
-        nextAppointment: '2026-04-10',
-        contact: patient.phone,
-        email: patient.email,
-        medicalInfo: patient.medicalInfo,
-        assignedDoctorName: patient.assignedDoctorName,
-        assignedDoctorIcon: patient.assignedDoctorIcon,
-      }));
+      const formattedMyPatients = myPatientsData.map(patient => {
+        const patientId = patient.patientId || patient.id;
+        const newestStudy = worklistRows.find(row => row.patientId === patientId);
+        const derived = newestStudy
+          ? deriveRiskAssessment({
+              result: newestStudy.result,
+              confidence: newestStudy.confidence,
+            })
+          : { riskLevel: 'Low', riskScore: 12 };
+
+        return {
+          id: patient.id,
+          patientId: patient.patientId,
+          name: patient.name,
+          age: patient.age,
+          lastScan: newestStudy?.studyDate || patient.lastVisit,
+          riskLevel: derived.riskLevel,
+          aiResult: newestStudy?.result || 'Normal',
+          aiConfidence: newestStudy ? newestStudy.confidence : null,
+          doctorNotes: '',
+          status: 'reviewed',
+          nextAppointment: patient.nextAppointment || null,
+          contact: patient.phone,
+          email: patient.email,
+          medicalInfo: patient.medicalInfo,
+          assignedDoctorName: patient.assignedDoctorName,
+          assignedDoctorIcon: patient.assignedDoctorIcon,
+        };
+      });
 
       setMyPatients(formattedMyPatients);
 
@@ -154,8 +174,6 @@ const DoctorDashboard = () => {
 
       // Pending AI Reviews reads the same worklist the landing view shows, so
       // the tab and the list cannot drift apart.
-      const worklistRows = isDemoMode() ? getDemoWorklist() : [];
-      setWorklist(worklistRows);
       const pendingFromWorklist = worklistRows
         .filter(row => row.status === 'awaiting')
         .map(row => ({
@@ -325,20 +343,41 @@ const DoctorDashboard = () => {
     });
   };
 
-  const handleOverrideAI = (patientId, overrideType) => {
-    const updatedPatients = myPatients.map(p => {
-      if (p.id === patientId || p.patientId === patientId) {
-        return {
-          ...p,
-          status: 'doctor_reviewed',
-          doctorNotes: `AI overridden - ${overrideType}`,
-          aiResult: overrideType === 'confirm' ? 'Confirmed by Doctor' : 'Rejected by Doctor',
-        };
+  const handleOverrideAI = async (patientId, overrideType) => {
+    const row = worklist.find(item => item.patientId === patientId);
+    const reviewNote =
+      overrideType === 'confirm' ? 'Confirmed by doctor (sample)' : 'Rejected by doctor (sample)';
+
+    if (row) {
+      try {
+        await scansAPI.update(row.scanId, { doctorReview: reviewNote });
+      } catch (error) {
+        logger.error('Could not save the review:', error);
       }
-      return p;
-    });
-    setMyPatients(updatedPatients);
-    alert(`✅ AI analysis ${overrideType === 'confirm' ? 'confirmed' : 'rejected'} for patient`);
+    }
+
+    // Re-read the worklist so the study moves out of "awaiting" everywhere,
+    // and drop the case from the pending list.
+    const updatedRows = isDemoMode() ? getDemoWorklist() : worklist;
+    setWorklist(updatedRows);
+    setPendingAnalyses(prev => prev.filter(item => item.patientId !== patientId));
+    setMyPatients(prev =>
+      prev.map(patient =>
+        patient.patientId === patientId || patient.id === patientId
+          ? {
+              ...patient,
+              status: 'reviewed',
+              doctorNotes: reviewNote,
+              aiResult: overrideType === 'confirm' ? 'Confirmed by doctor' : 'Rejected by doctor',
+            }
+          : patient
+      )
+    );
+    setReviewNotice(
+      overrideType === 'confirm'
+        ? 'AI analysis confirmed. The study is marked reviewed for this session.'
+        : 'AI analysis rejected. The study is marked reviewed for this session.'
+    );
   };
 
   const getStatusColor = status => {
@@ -801,7 +840,10 @@ const DoctorDashboard = () => {
               <div className="flex justify-between items-center mb-6">
                 <div>
                   <h3 className="text-lg font-bold text-gray-900">All Patients in System</h3>
-                  <p className="text-gray-600 text-sm">You can request access to any patient</p>
+                  <p className="text-gray-600 text-sm">
+                    You can request access to any patient. Names and ages stay hidden until access
+                    is approved.
+                  </p>
                 </div>
                 <div className="text-sm text-gray-500">{allPatients.length} total patients</div>
               </div>
@@ -836,6 +878,9 @@ const DoctorDashboard = () => {
                         const isMine = isMyPatient(patientId);
                         const hasAccess = hasApprovedAccess(patientId);
                         const isPending = hasPendingRequest(patientId);
+                        // Without an approved reason to open this record, the
+                        // name and age stay hidden. The ID is enough to ask.
+                        const canSeeIdentity = isMine || hasAccess;
 
                         return (
                           <tr
@@ -844,8 +889,15 @@ const DoctorDashboard = () => {
                           >
                             <td className="py-3 px-4">
                               <div>
-                                <div className="font-medium text-gray-900">{patient.name}</div>
-                                <div className="text-sm text-gray-500">ID: {patient.patientId}</div>
+                                <div className="font-medium text-gray-900">
+                                  {canSeeIdentity ? patient.name : 'Patient record hidden'}
+                                </div>
+                                <div className="text-sm text-gray-500">
+                                  ID: {patient.patientId}
+                                  {canSeeIdentity
+                                    ? ''
+                                    : ' · name and age hidden until access is approved'}
+                                </div>
                               </div>
                             </td>
                             <td className="py-3 px-4">
@@ -854,7 +906,9 @@ const DoctorDashboard = () => {
                                 <span className="text-sm">{patient.assignedDoctorName}</span>
                               </div>
                             </td>
-                            <td className="py-3 px-4">{patient.age} years</td>
+                            <td className="py-3 px-4">
+                              {canSeeIdentity ? `${patient.age} years` : '—'}
+                            </td>
                             <td className="py-3 px-4">{formatDate(patient.lastVisit)}</td>
                             <td className="py-3 px-4">
                               {isMine ? (
@@ -942,7 +996,9 @@ const DoctorDashboard = () => {
                             <div>
                               <div className="font-medium">{patient.aiResult}</div>
                               <div className="text-xs text-gray-500">
-                                {patient.aiConfidence}% confidence
+                                {patient.aiConfidence != null
+                                  ? `${patient.aiConfidence}% confidence`
+                                  : 'No study yet'}
                               </div>
                             </div>
                           </td>
@@ -1173,10 +1229,16 @@ const DoctorDashboard = () => {
           {/* PENDING AI REVIEWS TAB */}
           {activeTab === 'pending' && (
             <div className="p-6">
+              {reviewNotice && (
+                <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                  {reviewNotice}
+                </div>
+              )}
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-lg font-bold text-gray-900">Pending AI Reviews</h3>
                 <div className="text-sm text-gray-500">
-                  {pendingAnalyses.length} analyses requiring physician review
+                  {pendingAnalyses.length}{' '}
+                  {pendingAnalyses.length === 1 ? 'analysis' : 'analyses'} requiring physician review
                 </div>
               </div>
 
