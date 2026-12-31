@@ -5,6 +5,7 @@ import { endCurrentSession } from '../utils/analyticsService';
 import { logger } from '../utils/logger';
 import { useLanguage } from '../contexts/LanguageContext';
 import { getDemoWorklist, isDemoMode } from '../utils/demoData';
+import { hasFollowUp } from '../data/followUpData';
 import {
   getPatientsByDoctor,
   canDoctorAccessPatient,
@@ -40,6 +41,8 @@ const WORKLIST_TEXT = {
     empty: 'No studies in the worklist.',
     note: 'Sample data set. These studies are not real patients.',
     openPending: 'Open study',
+    followUpTab: 'Follow-up',
+    compare: 'Compare',
   },
   ar: {
     tab: 'قائمة الفحوصات',
@@ -57,6 +60,8 @@ const WORKLIST_TEXT = {
     empty: 'مفيش فحوصات في القائمة.',
     note: 'بيانات تجريبية. الفحوصات دي مش لمرضى حقيقيين.',
     openPending: 'افتح الفحص',
+    followUpTab: 'مقارنة المتابعة',
+    compare: 'قارن',
   },
 };
 
@@ -580,6 +585,13 @@ const DoctorDashboard = () => {
                 🗂 {wl.tab} ({worklist.length})
               </button>
               <button
+                onClick={() => navigate('/follow-up')}
+                className="py-3 px-1 font-medium text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-colors whitespace-nowrap"
+                title={wl.followUpTab}
+              >
+                🔁 {wl.followUpTab}
+              </button>
+              <button
                 onClick={() => setActiveTab('all_patients')}
                 className={`py-3 px-1 font-medium text-sm border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === 'all_patients'
@@ -697,6 +709,14 @@ const DoctorDashboard = () => {
                         >
                           {wl.action} →
                         </button>
+                        {hasFollowUp(row.patientId) && (
+                          <button
+                            onClick={() => navigate(`/follow-up?patient=${row.patientId}`)}
+                            className="mt-2 w-full rounded-lg border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+                          >
+                            {wl.compare} →
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -748,12 +768,22 @@ const DoctorDashboard = () => {
                               {isArabic ? row.assignedToAr : row.assignedTo}
                             </td>
                             <td className="py-3">
-                              <button
-                                onClick={() => navigate(`/results?scan=${row.scanId}`)}
-                                className="rounded-lg border border-blue-500 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50"
-                              >
-                                {wl.action} →
-                              </button>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  onClick={() => navigate(`/results?scan=${row.scanId}`)}
+                                  className="rounded-lg border border-blue-500 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50"
+                                >
+                                  {wl.action} →
+                                </button>
+                                {hasFollowUp(row.patientId) && (
+                                  <button
+                                    onClick={() => navigate(`/follow-up?patient=${row.patientId}`)}
+                                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                  >
+                                    {wl.compare}
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}

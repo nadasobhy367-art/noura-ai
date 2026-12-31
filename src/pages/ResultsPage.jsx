@@ -8,6 +8,7 @@ import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
 import DemoNotice, { DEMO_NOTICE_STRINGS } from '../components/DemoNotice';
 import ImagingPanel from '../components/ImagingPanel';
+import PreliminaryReadNotice from '../components/PreliminaryReadNotice';
 import { isDemoMode, getDemoStudy, demoNameAr } from '../utils/demoData';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -485,6 +486,9 @@ const ResultsPage = () => {
             </div>
           )}
 
+          {/* The output is a preliminary read that comes before a radiologist */}
+          <PreliminaryReadNotice className="mb-6" />
+
           {/* Access Control Notice for Doctors */}
           {userRole === 'doctor' && (
             <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
@@ -801,6 +805,19 @@ const ResultsPage = () => {
                     Download PDF Report
                   </>
                 )}
+              </button>
+
+              <button
+                onClick={() =>
+                  navigate(
+                    `/report?scan=${aiResult?.scanId ?? scanData?.id ?? ''}`
+                  )
+                }
+                disabled={!aiResult?.scanId && !scanData?.id}
+                className="px-6 py-3 border-2 border-indigo-500 text-indigo-600 rounded-lg font-medium hover:bg-indigo-50 flex items-center disabled:opacity-60"
+              >
+                <span className="mr-2">📄</span>
+                {isArabic ? 'التقرير المنظّم' : 'Structured report'}
               </button>
 
               <button

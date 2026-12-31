@@ -29,6 +29,8 @@ import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import AuditLogsPage from './pages/AuditLogsPage';
 import TeamManagement from './pages/TeamManagement';
 import AIChatbot from './pages/AIChatbot';
+import FollowUpPage from './pages/FollowUpPage';
+import StructuredReportPage from './pages/StructuredReportPage';
 import { logger } from './utils/logger';
 
 /**
@@ -210,6 +212,24 @@ const AppShellContent: FC = () => {
                 element={
                   <ProtectedRoute allowedRoles={['admin', 'doctor']}>
                     <AnalyticsDashboard />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/follow-up"
+                element={
+                  <ProtectedRoute allowedRoles={['doctor']}>
+                    <FollowUpPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/report"
+                element={
+                  <ProtectedRoute allowedRoles={['doctor']}>
+                    <StructuredReportPage />
                   </ProtectedRoute>
                 }
               />
