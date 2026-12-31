@@ -1,4 +1,4 @@
-import { API_BASE_URL, API_TIMEOUT_MS } from '../config/api';
+import { API_BASE_URL, API_TIMEOUT_MS, API_UNAVAILABLE_MESSAGE } from '../config/api';
 import { isDemoMode, resolveDemoRequest } from './demoData';
 
 const getToken = () => sessionStorage.getItem('auth_token');
@@ -50,6 +50,13 @@ const request = async (path, options = {}) => {
       headers: buildHeaders(options.headers),
       signal: controller.signal,
     });
+  } catch (error) {
+    // A raw "Failed to fetch" tells a visitor nothing. Say what actually
+    // happened and what to use instead.
+    if (error?.name === 'AbortError') {
+      throw new Error('The server did not answer in time. Use Enter demo on the login screen.');
+    }
+    throw new Error(`${API_UNAVAILABLE_MESSAGE} Use Enter demo on the login screen to look around.`);
   } finally {
     clearTimeout(timeout);
   }
