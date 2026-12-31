@@ -102,13 +102,22 @@ const MessagesPage = () => {
 
   // ==================== SAMPLE MESSAGES ====================
   const loadMessages = conversation => {
+    // Every sample message is dated from its conversation, so the list preview
+    // and the thread show the same day.
+    const conversationStart = new Date(
+      String(conversation.timestamp || new Date().toISOString()).includes('T')
+        ? conversation.timestamp
+        : String(conversation.timestamp).replace(' ', 'T')
+    );
+    const at = minutes => new Date(conversationStart.getTime() + minutes * 60000).toISOString();
+
     const sampleMessages = [
       {
         id: 1,
         senderId: conversation.participantId,
         senderName: conversation.participantName,
         content: `Hello ${userName}, I'm reviewing your recent scan results.`,
-        timestamp: '2026-03-27 10:15:00',
+        timestamp: at(0),
         isOwn: false,
         read: true,
         type: 'text',
@@ -118,7 +127,7 @@ const MessagesPage = () => {
         senderId: userId,
         senderName: userName,
         content: 'Thank you doctor. When will the results be available?',
-        timestamp: '2026-03-27 10:18:00',
+        timestamp: at(3),
         isOwn: true,
         read: true,
         type: 'text',
@@ -128,7 +137,7 @@ const MessagesPage = () => {
         senderId: conversation.participantId,
         senderName: conversation.participantName,
         content: 'The AI analysis is complete. Results show no abnormalities detected.',
-        timestamp: '2026-03-27 10:22:00',
+        timestamp: at(7),
         isOwn: false,
         read: true,
         type: 'text',
@@ -139,7 +148,7 @@ const MessagesPage = () => {
         senderName: conversation.participantName,
         content:
           'You can view the detailed report in your dashboard. Continue with routine screening in 12 months.',
-        timestamp: '2026-03-27 10:25:00',
+        timestamp: at(10),
         isOwn: false,
         read: true,
         type: 'text',
@@ -149,7 +158,7 @@ const MessagesPage = () => {
         senderId: userId,
         senderName: userName,
         content: "That's great news. Thank you for the update!",
-        timestamp: '2026-03-27 10:30:00',
+        timestamp: at(15),
         isOwn: true,
         read: true,
         type: 'text',
@@ -159,7 +168,7 @@ const MessagesPage = () => {
         senderId: conversation.participantId,
         senderName: conversation.participantName,
         content: "You're welcome. Remember to track any symptoms and follow your routine checkups.",
-        timestamp: '2026-03-27 14:30:00',
+        timestamp: at(255),
         isOwn: false,
         read: true,
         type: 'text',
@@ -188,7 +197,7 @@ const MessagesPage = () => {
       senderId: userId,
       senderName: userName,
       content: newMessage,
-      timestamp: new Date().toISOString().replace('T', ' ').substr(0, 19),
+      timestamp: new Date().toISOString(),
       isOwn: true,
       read: true,
       type: 'text',
@@ -224,7 +233,7 @@ const MessagesPage = () => {
       participantName: recipient,
       role: 'patient',
       lastMessage: subject || 'New conversation started',
-      timestamp: new Date().toISOString().replace('T', ' ').substr(0, 19),
+      timestamp: new Date().toISOString(),
       unread: false,
       avatar: '👤',
     };
@@ -245,7 +254,8 @@ const MessagesPage = () => {
   };
 
   const formatDateTime = dateTimeString => {
-    const date = new Date(dateTimeString.replace(' ', 'T'));
+    const raw = String(dateTimeString || '');
+    const date = new Date(raw.includes('T') ? raw : raw.replace(' ', 'T'));
     const now = new Date();
     const diffMs = now - date;
     const diffMins = Math.floor(diffMs / 60000);
