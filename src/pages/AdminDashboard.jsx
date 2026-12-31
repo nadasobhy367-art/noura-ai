@@ -107,10 +107,10 @@ const AdminDashboard = () => {
     },
     {
       label: 'System Uptime',
-      value: '99.9%',
+      value: 'Not measured',
       icon: '🖥️',
       color: 'orange',
-      change: 'Last 30 days',
+      change: 'No uptime monitoring in this build',
     },
   ];
 
@@ -437,8 +437,8 @@ const AdminDashboard = () => {
                       width:
                         typeof stat.value === 'number'
                           ? `${Math.min(stat.value * 5, 100)}%`
-                          : stat.value === '99.9%'
-                            ? '99.9%'
+                          : stat.value === 'Not measured'
+                            ? '0%'
                             : '90%',
                     }}
                   ></div>
