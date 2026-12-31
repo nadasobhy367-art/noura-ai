@@ -1554,10 +1554,11 @@ const PatientDashboard = () => {
           <div className="flex items-center">
             <span className="text-blue-600 mr-3">🔄</span>
             <div>
-              <p className="text-blue-700 font-medium">Data Updates in Real-time</p>
+              <p className="text-blue-700 font-medium">Updates when you open the dashboard</p>
               <p className="text-blue-600 text-sm">
-                Your dashboard updates automatically when you upload new scans or view results. Last
-                update: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                Your dashboard reads the sample records saved in this browser, and refreshes when you
+                open a page. Last update:{' '}
+                {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
           </div>
@@ -1568,7 +1569,7 @@ const PatientDashboard = () => {
       <footer className="bg-gray-900 text-white py-8 mt-12">
         <div className="container mx-auto px-4 text-center">
           <p className="text-gray-400 text-sm">
-            © 2026 Noura AI Patient Dashboard. All medical data is encrypted and protected.
+            © 2026 Noura AI Patient Dashboard. Every record in this build is sample data.
           </p>
           <div className="mt-4 flex justify-center space-x-4">
             <span className="text-xs text-gray-500">Research prototype, not a medical device</span>
