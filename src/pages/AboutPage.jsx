@@ -181,8 +181,10 @@ const CONTENT = {
 
     frontendTitle: 'What was built in the front end',
     frontendBody:
-      'A React 19 application styled with Tailwind CSS 3, routed with React Router v7, charted with Recharts, with drag-and-drop upload, client-side encryption and PDF export. The interface is fully bilingual — English (LTR) and Arabic (RTL) — with light and dark themes.',
-    stack: ['React 19', 'Tailwind CSS 3', 'React Router v7', 'Recharts', 'React Dropzone', 'Lucide', 'CryptoJS', 'jsPDF + html2canvas', 'Axios'],
+      'This front end uses React 18.2.0, React Router 6.30.1, Tailwind CSS 3 and Recharts, with drag-and-drop upload and PDF export. The interface is bilingual in English (LTR) and Arabic (RTL), with light and dark themes.',
+    encryptionNote:
+      'The app uses client-side encryption on the user\'s device for data it saves in the browser.',
+    stack: ['React 18.2.0', 'Tailwind CSS 3', 'React Router 6.30.1', 'Recharts', 'React Dropzone', 'Lucide', 'CryptoJS', 'jsPDF + html2canvas', 'Axios'],
     rolesTitle: 'Four roles, four interfaces',
     role: 'Role',
     roleScope: 'What that role can reach',
@@ -286,8 +288,10 @@ const CONTENT = {
 
     frontendTitle: 'اللي اتبنى في الواجهة الأمامية',
     frontendBody:
-      'تطبيق React 19 بتنسيق Tailwind CSS 3، وتوجيه React Router v7، ورسوم Recharts، مع رفع بالسحب والإفلات، وتشفير على جهة العميل، وتصدير PDF. الواجهة ثنائية اللغة بالكامل — إنجليزي (LTR) وعربي (RTL) — بوضع فاتح وغامق.',
-    stack: ['React 19', 'Tailwind CSS 3', 'React Router v7', 'Recharts', 'React Dropzone', 'Lucide', 'CryptoJS', 'jsPDF + html2canvas', 'Axios'],
+      'الواجهة الأمامية بتستخدم React 18.2.0 وReact Router 6.30.1 وTailwind CSS 3 وRecharts، مع رفع بالسحب والإفلات وتصدير PDF. الواجهة بالإنجليزي والعربي، بتخطيط LTR وRTL، وبوضع فاتح وغامق.',
+    encryptionNote:
+      'التطبيق بيستخدم تشفير على جهة العميل على جهاز المستخدم للبيانات اللي بيخزنها في المتصفح.',
+    stack: ['React 18.2.0', 'Tailwind CSS 3', 'React Router 6.30.1', 'Recharts', 'React Dropzone', 'Lucide', 'CryptoJS', 'jsPDF + html2canvas', 'Axios'],
     rolesTitle: 'أربع صلاحيات، أربع واجهات',
     role: 'الصلاحية',
     roleScope: 'اللي بتوصله الصلاحية دي',
@@ -570,6 +574,9 @@ const AboutPage = () => {
             {c.frontendTitle}
           </h2>
           <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-300">{c.frontendBody}</p>
+          <p className="mt-3 rounded-lg bg-gray-50 p-3 text-sm leading-relaxed text-gray-600 dark:bg-gray-900 dark:text-gray-400">
+            {c.encryptionNote}
+          </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {c.stack.map(s => (
               <span
