@@ -617,6 +617,12 @@ export const resolveDemoRequest = (path, options = {}) => {
       notes: `Uploaded in demo mode (${body.fileName || 'sample file'}). Sample record, not analysed.`,
       status: 'pending',
       sample: true,
+      // The file's own header and image, kept so the results screen can show
+      // the study that was actually opened.
+      dicomMeta: body.dicomMeta || null,
+      dicomImage: body.dicomImage || body.imageBase64 || null,
+      dicomFileSize: body.dicomFileSize || null,
+      fileName: body.fileName || null,
     };
     demoScans = [scan, ...demoScans];
     return { scan };
