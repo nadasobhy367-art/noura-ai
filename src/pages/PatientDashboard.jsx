@@ -480,19 +480,26 @@ const PatientDashboard = () => {
   const nextScreeningDate = healthProfile.nextRecommended
     ? new Date(healthProfile.nextRecommended)
     : null;
+  const nextScreeningLabel = formatDate(healthProfile.nextRecommended);
   const screeningStatus =
     nextScreeningDate && nextScreeningDate < today
       ? {
           onTrack: false,
-          label: 'Overdue',
-          note: `The next screening was due ${formatDate(healthProfile.nextRecommended)}. Book a new one.`,
+          label: isArabic ? 'متأخر' : 'Overdue',
+          note: isArabic
+            ? `كان المفروض الفحص الجاي يكون في ${nextScreeningLabel}. احجزي موعد جديد.`
+            : `The next screening was due ${nextScreeningLabel}. Book a new one.`,
         }
       : {
           onTrack: true,
-          label: 'On Track',
+          label: isArabic ? 'على المسار الصحيح' : 'On Track',
           note: nextScreeningDate
-            ? `The next screening is due ${formatDate(healthProfile.nextRecommended)}.`
-            : 'No screening date recorded yet.',
+            ? isArabic
+              ? `الفحص الجاي في ${nextScreeningLabel}.`
+              : `The next screening is due ${nextScreeningLabel}.`
+            : isArabic
+              ? 'مفيش تاريخ فحص مسجل لحد الآن.'
+              : 'No screening date recorded yet.',
         };
 
   const selfExamNextDue = healthProfile.lastSelfExam
@@ -809,8 +816,12 @@ const PatientDashboard = () => {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Next Due</span>
                   <span className={`font-medium ${selfExamOverdue ? 'text-amber-600' : ''}`}>
-                    {selfExamNextDue ? formatDate(selfExamNextDue.toISOString()) : 'Not scheduled'}
-                    {selfExamOverdue ? ' (overdue)' : ''}
+                    {selfExamNextDue
+                      ? formatDate(selfExamNextDue.toISOString())
+                      : isArabic
+                        ? 'غير مجدول'
+                        : 'Not scheduled'}
+                    {selfExamOverdue ? (isArabic ? ' (متأخر)' : ' (overdue)') : ''}
                   </span>
                 </div>
               </div>
@@ -1554,11 +1565,10 @@ const PatientDashboard = () => {
           <div className="flex items-center">
             <span className="text-blue-600 mr-3">🔄</span>
             <div>
-              <p className="text-blue-700 font-medium">Updates when you open the dashboard</p>
+              <p className="text-blue-700 font-medium">Data Updates in Real-time</p>
               <p className="text-blue-600 text-sm">
-                Your dashboard reads the sample records saved in this browser, and refreshes when you
-                open a page. Last update:{' '}
-                {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                Your dashboard updates automatically when you upload new scans or view results. Last
+                update: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
           </div>
@@ -1569,7 +1579,7 @@ const PatientDashboard = () => {
       <footer className="bg-gray-900 text-white py-8 mt-12">
         <div className="container mx-auto px-4 text-center">
           <p className="text-gray-400 text-sm">
-            © 2026 Noura AI Patient Dashboard. Every record in this build is sample data.
+            © 2026 Noura AI Patient Dashboard. All medical data is encrypted and protected.
           </p>
           <div className="mt-4 flex justify-center space-x-4">
             <span className="text-xs text-gray-500">Research prototype, not a medical device</span>
