@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -16,8 +16,30 @@ const DemoModeBanner = () => {
   const { isArabic } = useLanguage();
   const navigate = useNavigate();
   const text = isArabic ? DEMO_STRINGS.ar : DEMO_STRINGS.en;
+  const active = isDemoMode() && !!user;
+  const [collapsed, setCollapsed] = useState(false);
 
-  if (!isDemoMode() || !user) return null;
+  // While the strip is open the page keeps clear of it, so no button at the
+  // bottom of a report or a table ends up underneath it.
+  useEffect(() => {
+    document.body.classList.toggle('demo-banner-open', active && !collapsed);
+    return () => document.body.classList.remove('demo-banner-open');
+  }, [active, collapsed]);
+
+  if (!active) return null;
+
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        onClick={() => setCollapsed(false)}
+        className="fixed bottom-0 left-1/2 z-[1200] -translate-x-1/2 rounded-t-lg border-2 border-b-0 border-amber-600 bg-amber-400 px-3 py-1 text-[11px] font-black uppercase tracking-wide text-amber-950 shadow-[0_-2px_10px_rgba(0,0,0,0.18)]"
+        aria-label={isArabic ? 'إظهار شريط العرض التجريبي' : 'Show the demo bar'}
+      >
+        {text.badge}
+      </button>
+    );
+  }
 
   const switchRole = role => {
     if (role === user.role) {
@@ -66,6 +88,16 @@ const DemoModeBanner = () => {
           className="rounded-full border border-amber-950 px-2.5 py-1 text-xs font-bold text-amber-950 transition hover:bg-amber-950 hover:text-amber-50"
         >
           {text.exit}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed(true)}
+          className="rounded-full bg-amber-100/80 px-2.5 py-1 text-xs font-bold text-amber-950 transition hover:bg-amber-50"
+          aria-label={isArabic ? 'تصغير شريط العرض التجريبي' : 'Collapse the demo bar'}
+          title={isArabic ? 'تصغير الشريط' : 'Collapse this bar'}
+        >
+          ▾
         </button>
       </div>
     </div>
