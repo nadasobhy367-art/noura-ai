@@ -8,6 +8,7 @@ import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
 import DemoNotice, { DEMO_NOTICE_STRINGS } from '../components/DemoNotice';
 import ImagingPanel from '../components/ImagingPanel';
+import DicomStudyCard from '../components/DicomStudyCard';
 import PreliminaryReadNotice from '../components/PreliminaryReadNotice';
 import { isDemoMode, getDemoStudy, demoNameAr } from '../utils/demoData';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -597,6 +598,19 @@ const ResultsPage = () => {
                   fallbackPatientId={aiResult.patientId}
                   fallbackDate={formatDate(aiResult.scanDate || '')}
                 />
+
+                {/* A scan uploaded from a DICOM file shows that file's own image
+                    and header, not a sample picture. */}
+                {scanData?.dicomMeta && (
+                  <div className="mb-8">
+                    <DicomStudyCard
+                      meta={scanData.dicomMeta}
+                      imageSrc={scanData.dicomImage}
+                      fileSize={scanData.dicomFileSize}
+                      fileName={scanData.fileName}
+                    />
+                  </div>
+                )}
 
                 {/* Summary Cards */}
                 <div className="grid md:grid-cols-3 gap-6 mb-10">
