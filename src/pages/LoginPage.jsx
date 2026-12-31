@@ -545,8 +545,8 @@ const LoginPage = () => {
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {(isArabic
-                    ? ['تشفير AES-256', 'صلاحيات حسب الدور', 'سجل تدقيق']
-                    : ['AES-256', 'Role-based access', 'Audit log']
+                    ? ['بيانات تجريبية', 'صلاحيات حسب الدور', 'سجل تدقيق']
+                    : ['Sample data', 'Role-based access', 'Audit log']
                   ).map(b => (
                     <span
                       key={b}
