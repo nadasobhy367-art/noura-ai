@@ -1811,7 +1811,7 @@ const DoctorDashboard = () => {
             is sample data.
           </p>
           <div className="mt-4 flex justify-center space-x-4">
-            <span className="text-xs text-gray-500">AES-256 Encryption</span>
+            <span className="text-xs text-gray-500">Sample data only</span>
             <span className="text-xs text-gray-500">•</span>
             <span className="text-xs text-gray-500">Access Control System</span>
             <span className="text-xs text-gray-500">•</span>
