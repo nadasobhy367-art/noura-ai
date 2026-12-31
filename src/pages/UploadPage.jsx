@@ -6,6 +6,8 @@ import { logAuditEvent } from '../utils/analyticsService';
 import { logger } from '../utils/logger';
 import DemoNotice from '../components/DemoNotice';
 import { isDemoMode } from '../utils/demoData';
+import DicomStudyCard from '../components/DicomStudyCard';
+import { isDicomFile, readDicomFile } from '../utils/dicomReader';
 
 const SCAN_TYPE_OPTIONS = [
   { value: 'Brain', icon: '🧠' },
@@ -27,6 +29,8 @@ const UploadPage = () => {
   const [notes, setNotes] = useState('');
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [dicom, setDicom] = useState(null);
+  const [dicomLoading, setDicomLoading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentStep, setCurrentStep] = useState('');
@@ -121,6 +125,31 @@ const UploadPage = () => {
       return updatedErrors;
     });
     setFile(selectedFile);
+    setDicom(null);
+
+    // A DICOM file is not a picture: it carries its own header and its pixel
+    // data, so it is parsed here and the image is drawn from those pixels.
+    if (isDicomFile(selectedFile)) {
+      setPreview(null);
+      setDicomLoading(true);
+      readDicomFile(selectedFile)
+        .then(result => {
+          setDicom(result);
+          setPreview(result.imageDataUrl);
+        })
+        .catch(error => {
+          setDicom(null);
+          setPreview(null);
+          setFile(null);
+          if (fileInputRef.current) fileInputRef.current.value = '';
+          setErrors(prev => ({
+            ...prev,
+            file: error.message || 'This DICOM file could not be read.',
+          }));
+        })
+        .finally(() => setDicomLoading(false));
+      return;
+    }
 
     // Generate preview
     const reader = new FileReader();
@@ -244,7 +273,7 @@ const UploadPage = () => {
           ? '🧾 Saving a sample record (no model runs on this build)...'
           : '🤖 AI is analyzing the scan...'
       );
-      const imageDataUrl = await fileToDataUrl(file);
+      const imageDataUrl = dicom?.imageDataUrl || (await fileToDataUrl(file));
       setProgress(75);
 
       // Step 4: حفظ البيانات وما بعد التحليل
@@ -256,6 +285,8 @@ const UploadPage = () => {
         fileSize: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
         encryptedImage: encryptedImage,
         imageBase64: imageDataUrl,
+        dicomMeta: dicom?.meta || null,
+        dicomFileSize: dicom?.fileSize || null,
       });
       setProgress(90);
       logAuditEvent({
@@ -277,6 +308,11 @@ const UploadPage = () => {
         alert(
           demoMode
             ? `Demo build: file received.\n\n` +
+                (dicom
+                  ? `Read as DICOM: ${dicom.meta.modality || 'modality not stated'}, ` +
+                    `${dicom.meta.columns} × ${dicom.meta.rows} pixels, ` +
+                    `${dicom.meta.transferSyntax}.\n\n`
+                  : '') +
                 `No analysis was run. The detection models are not running on this published site; they run locally on the project machine.\n\n` +
                 `The scan was saved as a sample record so you can look at the results screen.\n\n` +
                 `Redirecting to results...`
@@ -467,6 +503,7 @@ const UploadPage = () => {
                       onClick={() => {
                         setFile(null);
                         setPreview(null);
+                        setDicom(null);
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
                       className="text-red-500 hover:text-red-700"
@@ -567,7 +604,24 @@ const UploadPage = () => {
                 Image Preview
               </h3>
 
-              {preview ? (
+              {dicom ? (
+                <DicomStudyCard
+                  dicom={dicom}
+                  fileName={dicom.fileName}
+                  fileSize={dicom.fileSize}
+                  layout="stacked"
+                />
+              ) : dicomLoading ? (
+                <div className="border-2 border-dashed border-blue-300 rounded-xl h-80 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                    <p className="text-gray-600 font-medium">Reading the DICOM file...</p>
+                    <p className="text-sm text-gray-400 mt-1">
+                      Header tags and pixel data, in this browser
+                    </p>
+                  </div>
+                </div>
+              ) : preview ? (
                 <div className="space-y-4">
                   <div className="border-2 border-gray-200 rounded-xl overflow-hidden bg-gray-50">
                     <img src={preview} alt="Scan Preview" className="w-full h-80 object-contain" />
