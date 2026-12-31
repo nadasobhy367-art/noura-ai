@@ -30,7 +30,7 @@ const SettingsPage = () => {
         back: 'العودة للوحة التحكم',
         bannerTitle: 'مركز الأمان والخصوصية',
         bannerSub: 'إدارة أمان حسابك وإعدادات الخصوصية والتفضيلات',
-        bannerTags: ['🔐 تشفير AES-256', '🛡️ صلاحيات حسب الدور', '📊 تحكم في الخصوصية'],
+        bannerTags: ['🛡️ صلاحيات حسب الدور', '📊 تحكم في الخصوصية', '🧪 نموذج بحثي'],
         securityLevel: 'مستوى الأمان: مرتفع',
         tabs: {
           security: '🔐 الأمان',
@@ -157,8 +157,8 @@ const SettingsPage = () => {
         role: 'الدور',
         lastUpdate: 'آخر تحديث للإعدادات: اليوم',
         footer1: '© 2026 إعدادات وأمان نورا AI. جميع الحقوق محفوظة.',
-        footer2: 'مستوى الأمان: مرتفع • التشفير: AES-256 • نموذج بحثي',
-        footerBadges: ['🔐 تشفير شامل', '🛡️ الخصوصية أولًا', '📊 تحكم كامل'],
+        footer2: 'مستوى الأمان: مرتفع • نموذج بحثي',
+        footerBadges: ['🛡️ صلاحيات حسب الدور', '🧪 نموذج بحثي', '📊 تحكم كامل'],
         signOutTitle: 'تأكيد تسجيل الخروج',
         signOutSub:
           'هل أنت متأكد من تسجيل الخروج؟ ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى حسابك.',
@@ -174,7 +174,7 @@ const SettingsPage = () => {
         back: 'Back to Dashboard',
         bannerTitle: 'Security & Privacy Center',
         bannerSub: 'Manage your account security, privacy settings, and preferences',
-        bannerTags: ['🔐 AES-256 client-side encryption', '🛡️ Role-based access', '📊 Privacy Controls'],
+        bannerTags: ['🛡️ Role-based access', '📊 Privacy Controls', '🧪 Research prototype'],
         securityLevel: 'Security Level: High',
         tabs: {
           security: '🔐 Security',
@@ -302,8 +302,8 @@ const SettingsPage = () => {
         role: 'Role',
         lastUpdate: 'Last settings update: Today',
         footer1: '© 2026 Noura AI Settings & Security. All rights reserved.',
-        footer2: 'Security Level: High • Encryption: AES-256 • Research prototype',
-        footerBadges: ['🔐 End-to-End Encryption', '🛡️ Privacy First', '📊 Full Control'],
+        footer2: 'Security Level: High • Research prototype',
+        footerBadges: ['🛡️ Role-based Access', '🧪 Research Prototype', '📊 Full Control'],
         signOutTitle: 'Sign Out Confirmation',
         signOutSub:
           'Are you sure you want to sign out? You will need to log in again to access your account.',
