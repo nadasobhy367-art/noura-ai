@@ -148,7 +148,7 @@ export const translations = {
         { icon: '⚙️', title: 'Settings', description: 'Account & security' },
       ],
       securityFeatures: [
-        'AES-256 Encryption',
+        'Audit Logging',
         'Role-Based Access',
         'Sample Data Only',
         'Private & Confidential',
@@ -315,7 +315,7 @@ export const translations = {
         { icon: '💬', title: 'الرسائل', description: 'تواصل مع طبيبك' },
         { icon: '⚙️', title: 'الإعدادات', description: 'الحساب والأمان' },
       ],
-      securityFeatures: ['تشفير AES-256', 'صلاحيات حسب الدور', 'بيانات تجريبية فقط', 'خصوصية وسرية'],
+      securityFeatures: ['سجل تدقيق', 'صلاحيات حسب الدور', 'بيانات تجريبية فقط', 'خصوصية وسرية'],
       stats: [
         { value: 'تجريبي', title: 'دعم القرار بالذكاء', description: 'بيانات عرض، مش تشخيص' },
         { value: 'تجريبي', title: 'زمن التحليل', description: 'مفيش موديل بيشتغل في النسخة دي' },
