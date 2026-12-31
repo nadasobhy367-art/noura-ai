@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { addNewScan } from '../utils/dataStore';
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { addNewScan, getAllPatients } from '../utils/dataStore';
 import { encryptData } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
 import { logger } from '../utils/logger';
@@ -18,6 +18,7 @@ const SCAN_TYPE_OPTIONS = [
 
 const UploadPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const fileInputRef = useRef(null);
   // The published build has no detection service behind it: in demo mode an
   // upload is saved as a sample record and nothing is analysed.
@@ -35,6 +36,52 @@ const UploadPage = () => {
   const [progress, setProgress] = useState(0);
   const [currentStep, setCurrentStep] = useState('');
   const [errors, setErrors] = useState({});
+  // A nurse or a doctor uploads on behalf of a patient, so the form has to name
+  // one; a patient uploads their own scan.
+  const [sessionRole, setSessionRole] = useState(null);
+  const [patientList, setPatientList] = useState([]);
+  const [patientId, setPatientId] = useState('');
+  const needsPatient = Boolean(sessionRole && sessionRole !== 'patient');
+
+  // ==================== PATIENT FOR THIS UPLOAD ====================
+  // The nurse dashboard opens this page with the patient already chosen. A
+  // direct visit from a nurse or a doctor starts with the first patient in the
+  // list, so the form is usable straight away and the choice is visible.
+  useEffect(() => {
+    let active = true;
+    let role = null;
+    try {
+      role = JSON.parse(sessionStorage.getItem('secure_user') || 'null')?.role || null;
+    } catch {
+      role = null;
+    }
+    setSessionRole(role);
+    if (!role || role === 'patient') return undefined;
+
+    const fromDashboard = location.state?.patientId || '';
+    getAllPatients()
+      .then(list => {
+        if (!active) return;
+        const patients = (list || []).filter(patient => patient && patient.name);
+        setPatientList(patients);
+        setPatientId(previous => {
+          if (previous) return previous;
+          const passed = patients.find(
+            patient => String(patient.patientId || patient.id) === String(fromDashboard)
+          );
+          return passed
+            ? passed.patientId || passed.id
+            : patients[0]?.patientId || patients[0]?.id || '';
+        });
+      })
+      .catch(() => {
+        if (active) setPatientList([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [location.state]);
 
   // ==================== VALIDATION ====================
   const validateFile = selectedFile => {
@@ -241,6 +288,12 @@ const UploadPage = () => {
       return;
     }
 
+    // A scan filed by a nurse or a doctor must name its patient
+    if (needsPatient && !patientId) {
+      setErrors(prev => ({ ...prev, patient: 'Choose the patient this scan belongs to.' }));
+      return;
+    }
+
     // Validate notes
     const notesErrors = validateNotes(notes);
     if (Object.keys(notesErrors).length > 0) {
@@ -279,6 +332,7 @@ const UploadPage = () => {
       // Step 4: حفظ البيانات وما بعد التحليل
       setCurrentStep('💾 Saving results...');
       const newScan = await addNewScan({
+        patientId: needsPatient ? patientId : undefined,
         scanType: scanType,
         notes: notes,
         fileName: file.name,
@@ -385,6 +439,45 @@ const UploadPage = () => {
               </span>
               Scan Details
             </h2>
+
+            {/* Patient: a nurse or a doctor files the scan for someone else */}
+            {needsPatient && (
+              <div className="mb-6">
+                <label htmlFor="scan-patient" className="block text-gray-700 font-medium mb-2">
+                  Patient *
+                </label>
+                <select
+                  id="scan-patient"
+                  value={patientId}
+                  onChange={event => {
+                    setPatientId(event.target.value);
+                    setErrors(previous => {
+                      const next = { ...previous };
+                      delete next.patient;
+                      return next;
+                    });
+                  }}
+                  disabled={uploading}
+                  className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    errors.patient ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                >
+                  {patientList.length === 0 && <option value="">Loading patients…</option>}
+                  {patientList.map(patient => {
+                    const value = patient.patientId || patient.id;
+                    return (
+                      <option key={value} value={value}>
+                        {patient.name} — {value}
+                      </option>
+                    );
+                  })}
+                </select>
+                <p className="text-xs text-gray-500 mt-1">
+                  This scan is filed under the patient above, not under you.
+                </p>
+                {errors.patient && <p className="text-xs text-red-600 mt-1">❌ {errors.patient}</p>}
+              </div>
+            )}
 
             {/* Scan Type */}
             <div className="mb-6">
@@ -553,10 +646,22 @@ const UploadPage = () => {
               </div>
             )}
 
+            {/* A failed save says why, and the button stays usable so it can be retried */}
+            {errors.upload && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-red-700 text-sm font-medium">❌ {errors.upload}</p>
+              </div>
+            )}
+
             {/* Upload Button */}
             <button
               onClick={handleUpload}
-              disabled={uploading || !scanType || !file || Object.keys(errors).length > 0}
+              disabled={
+                uploading ||
+                !scanType ||
+                !file ||
+                Boolean(errors.file || errors.scanType || errors.notes || errors.patient)
+              }
               className="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-bold text-lg hover:shadow-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
             >
               {uploading ? (
