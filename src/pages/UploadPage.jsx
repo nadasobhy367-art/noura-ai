@@ -373,7 +373,7 @@ const UploadPage = () => {
             : `✅ Scan uploaded & analyzed successfully!\n\n` +
                 `📊 Preliminary AI result: ${newScan.result}\n` +
                 `🎯 Model confidence: ${newScan.confidence}%\n` +
-                `🔒 Data encrypted with AES-256\n` +
+                `🔒 Image encrypted in the browser\n` +
                 `ℹ️ Please review the result with a qualified clinician.\n\n` +
                 `Redirecting to results...`
         );
@@ -690,7 +690,7 @@ const UploadPage = () => {
                 Security & Privacy
               </h4>
               <ul className="text-sm text-blue-800 space-y-1">
-                <li>✅ AES-256 encryption in the browser before upload</li>
+                <li>✅ Image encrypted in the browser</li>
                 <li>✅ Role-based access control</li>
                 <li>✅ Secure data transmission (HTTPS)</li>
                 <li>✅ Saved as a sample record in this build</li>
@@ -813,7 +813,7 @@ const UploadPage = () => {
                   <div className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 font-bold">
                     1
                   </div>
-                  <p className="text-sm text-gray-700">Image encryption (AES-256)</p>
+                  <p className="text-sm text-gray-700">Image encryption in the browser</p>
                 </div>
                 <div className="flex items-center">
                   <div className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center mr-3 font-bold">
@@ -848,13 +848,13 @@ const UploadPage = () => {
             </div>
             <div>
               <div className="text-3xl mb-2">🔒</div>
-              <h4 className="font-bold text-gray-900 mb-1">Fully Encrypted</h4>
-              <p className="text-sm text-gray-600">End-to-end encryption</p>
+              <h4 className="font-bold text-gray-900 mb-1">Encrypted in the browser</h4>
+              <p className="text-sm text-gray-600">Encryption happens on your device</p>
             </div>
             <div>
               <div className="text-3xl mb-2">🎯</div>
-              <h4 className="font-bold text-gray-900 mb-1">High Accuracy</h4>
-              <p className="text-sm text-gray-600">95-98% confidence rate</p>
+              <h4 className="font-bold text-gray-900 mb-1">Measured accuracy</h4>
+              <p className="text-sm text-gray-600">mAP@0.5 0.67801 to 0.86285 across the four models</p>
             </div>
           </div>
         </div>
