@@ -2,7 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { getScanById, getCurrentPatientData, canDoctorAccessPatient } from '../utils/dataStore';
+import {
+  getScanById,
+  getCurrentPatientData,
+  getPatientById,
+  canDoctorAccessPatient,
+} from '../utils/dataStore';
 import { deriveRiskAssessment } from '../utils/riskAssessment';
 import { secureGetItem } from '../utils/securityUtils';
 import { logAuditEvent } from '../utils/analyticsService';
@@ -78,6 +83,13 @@ const ResultsPage = () => {
         // Get patient data
         const currentPatient = await getCurrentPatientData();
 
+        // A scan a nurse or a doctor filed belongs to the patient on the scan,
+        // not to the person who uploaded it.
+        let scanPatient = null;
+        if (currentScan?.patientId && String(currentScan.patientId) !== String(userId)) {
+          scanPatient = await getPatientById(currentScan.patientId);
+        }
+
         if (currentScan) {
           setScanData(currentScan);
           logAuditEvent({
@@ -110,8 +122,10 @@ const ResultsPage = () => {
             scanId: currentScan.id,
             // The report is about the patient on the scan, not the person
             // reading it: a doctor's own name and ID must never land here.
-            patientName: study?.patientName || currentPatient?.name || userName,
-            patientId: study?.patientId || currentPatient?.patientId || userId,
+            patientName:
+              study?.patientName || scanPatient?.name || currentPatient?.name || userName,
+            patientId:
+              study?.patientId || scanPatient?.patientId || currentPatient?.patientId || userId,
             scanDate: currentScan.date,
             scanType: currentScan.scanType,
             uploadDate: currentScan.date,
@@ -132,23 +146,21 @@ const ResultsPage = () => {
               {
                 id: 1,
                 area: 'Primary Scan Region',
-                finding:
-                  isUncertain
+                finding: isUncertain
+                  ? currentScan.aiResult?.recommendation ||
+                    'The model could not identify a reliable finding in this image'
+                  : currentScan.result === 'Normal'
                     ? currentScan.aiResult?.recommendation ||
-                      'The model could not identify a reliable finding in this image'
-                    : currentScan.result === 'Normal'
-                      ? currentScan.aiResult?.recommendation ||
-                        'No suspicious patterns were detected in the uploaded scan'
-                      : 'Area should be reviewed by a clinician',
+                      'No suspicious patterns were detected in the uploaded scan'
+                    : 'Area should be reviewed by a clinician',
                 significance: isUncertain
                   ? 'Unknown'
                   : currentScan.result === 'Normal'
                     ? 'Low'
                     : 'Medium',
-                recommendation:
-                  isUncertain
-                    ? 'Upload a clearer image or ask a clinician to review the scan'
-                    : currentScan.result === 'Normal'
+                recommendation: isUncertain
+                  ? 'Upload a clearer image or ask a clinician to review the scan'
+                  : currentScan.result === 'Normal'
                     ? 'Routine follow-up in 12 months'
                     : 'Additional imaging recommended',
               },
@@ -411,14 +423,20 @@ const ResultsPage = () => {
   const pdfStudy = getDemoStudy(aiResult?.scanId);
   const pdfNotice = isArabic ? DEMO_NOTICE_STRINGS.ar : DEMO_NOTICE_STRINGS.en;
   const pdfRows = [
-    [isArabic ? 'المريض' : 'Patient', isArabic ? demoNameAr(aiResult?.patientName) : aiResult?.patientName],
+    [
+      isArabic ? 'المريض' : 'Patient',
+      isArabic ? demoNameAr(aiResult?.patientName) : aiResult?.patientName,
+    ],
     [isArabic ? 'رقم المريض' : 'Patient ID', aiResult?.patientId],
     [isArabic ? 'رقم الفحص' : 'Scan ID', aiResult?.id],
     [isArabic ? 'نوع الأشعة' : 'Modality', isArabic ? pdfStudy?.modalityAr : pdfStudy?.modality],
     [isArabic ? 'منطقة الجسم' : 'Body part', isArabic ? pdfStudy?.bodyPartAr : pdfStudy?.bodyPart],
     [isArabic ? 'الجانب' : 'Laterality', isArabic ? pdfStudy?.lateralityAr : pdfStudy?.laterality],
     [isArabic ? 'المشهد' : 'View', isArabic ? pdfStudy?.viewAr : pdfStudy?.view],
-    [isArabic ? 'تاريخ الفحص' : 'Study date', pdfStudy?.studyDate || formatDate(aiResult?.scanDate || '')],
+    [
+      isArabic ? 'تاريخ الفحص' : 'Study date',
+      pdfStudy?.studyDate || formatDate(aiResult?.scanDate || ''),
+    ],
     [isArabic ? 'رقم الفحص بالمستشفى' : 'Accession', pdfStudy?.accession],
   ].filter(row => row[1]);
 
@@ -548,7 +566,9 @@ const ResultsPage = () => {
                       : `${aiResult.confidence}%`}
                   </div>
                   <p className="text-sm text-blue-100">
-                    {isDemoMode() ? 'Sample confidence (not model output)' : 'Model Confidence Score'}
+                    {isDemoMode()
+                      ? 'Sample confidence (not model output)'
+                      : 'Model Confidence Score'}
                   </p>
                 </div>
               </div>
@@ -609,6 +629,24 @@ const ResultsPage = () => {
                       fileSize={scanData.dicomFileSize}
                       fileName={scanData.fileName}
                     />
+                  </div>
+                )}
+
+                {/* A scan uploaded as a picture shows the file that was
+                    uploaded. The sample study above only covers the demo
+                    records, so this keeps the uploaded file on its own record. */}
+                {scanData?.dicomImage && !scanData?.dicomMeta && !getDemoStudy(scanData.id) && (
+                  <div className="mb-8 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <p className="text-sm font-medium text-gray-700 mb-3">Uploaded image</p>
+                    <img
+                      src={scanData.dicomImage}
+                      alt="Uploaded scan"
+                      className="w-full max-h-96 object-contain rounded-lg bg-white"
+                    />
+                    <p className="text-xs text-gray-500 mt-3">
+                      The file that was uploaded. No model ran on this published build, so no
+                      finding is drawn on it.
+                    </p>
                   </div>
                 )}
 
@@ -822,11 +860,7 @@ const ResultsPage = () => {
               </button>
 
               <button
-                onClick={() =>
-                  navigate(
-                    `/report?scan=${aiResult?.scanId ?? scanData?.id ?? ''}`
-                  )
-                }
+                onClick={() => navigate(`/report?scan=${aiResult?.scanId ?? scanData?.id ?? ''}`)}
                 disabled={!aiResult?.scanId && !scanData?.id}
                 className="px-6 py-3 border-2 border-indigo-500 text-indigo-600 rounded-lg font-medium hover:bg-indigo-50 flex items-center disabled:opacity-60"
               >
@@ -908,7 +942,9 @@ const ResultsPage = () => {
               marginBottom: '16px',
             }}
           >
-            <div style={{ fontSize: '13px', fontWeight: 700, color: '#78350f', marginBottom: '4px' }}>
+            <div
+              style={{ fontSize: '13px', fontWeight: 700, color: '#78350f', marginBottom: '4px' }}
+            >
               {pdfNotice.title}
             </div>
             <div style={{ fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>
@@ -1020,7 +1056,9 @@ const ResultsPage = () => {
                 <tbody>
                   {pdfStudy.sampleValues.map(row => (
                     <tr key={row.what} style={{ borderTop: '1px solid #e5e7eb' }}>
-                      <td style={{ padding: '3px 6px 3px 0' }}>{isArabic ? row.whatAr : row.what}</td>
+                      <td style={{ padding: '3px 6px 3px 0' }}>
+                        {isArabic ? row.whatAr : row.what}
+                      </td>
                       <td style={{ padding: '3px 6px 3px 0', fontWeight: 700 }}>{row.value}</td>
                       <td style={{ padding: '3px 0', color: '#6b7280' }}>
                         {isArabic ? row.sourceAr : row.source}
