@@ -278,3 +278,10 @@ a:hover {
     font-size: 14px;
   }
 }
+
+
+/* The demo strip is fixed to the bottom of the window. When it is open the
+   page keeps clear of it so no control sits underneath it. */
+body.demo-banner-open .App {
+  padding-bottom: 6.5rem;
+}
