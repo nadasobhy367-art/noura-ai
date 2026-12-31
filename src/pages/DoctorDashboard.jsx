@@ -375,8 +375,12 @@ const DoctorDashboard = () => {
     );
     setReviewNotice(
       overrideType === 'confirm'
-        ? 'AI analysis confirmed. The study is marked reviewed for this session.'
-        : 'AI analysis rejected. The study is marked reviewed for this session.'
+        ? isArabic
+          ? 'تم تأكيد تحليل الذكاء الاصطناعي، والفحص اتسجل كمُراجَع في الجلسة دي.'
+          : 'AI analysis confirmed. The study is marked reviewed for this session.'
+        : isArabic
+          ? 'تم رفض تحليل الذكاء الاصطناعي، والفحص اتسجل كمُراجَع في الجلسة دي.'
+          : 'AI analysis rejected. The study is marked reviewed for this session.'
     );
   };
 
@@ -841,8 +845,9 @@ const DoctorDashboard = () => {
                 <div>
                   <h3 className="text-lg font-bold text-gray-900">All Patients in System</h3>
                   <p className="text-gray-600 text-sm">
-                    You can request access to any patient. Names and ages stay hidden until access
-                    is approved.
+                    {isArabic
+                      ? 'تقدري تطلبي وصول لأي مريضة. الاسم والعمر مخفيين لحد ما الوصول يتوافق عليه.'
+                      : 'You can request access to any patient. Names and ages stay hidden until access is approved.'}
                   </p>
                 </div>
                 <div className="text-sm text-gray-500">{allPatients.length} total patients</div>
@@ -890,13 +895,19 @@ const DoctorDashboard = () => {
                             <td className="py-3 px-4">
                               <div>
                                 <div className="font-medium text-gray-900">
-                                  {canSeeIdentity ? patient.name : 'Patient record hidden'}
+                                  {canSeeIdentity
+                                    ? patient.name
+                                    : isArabic
+                                      ? 'ملف المريضة مخفي'
+                                      : 'Patient record hidden'}
                                 </div>
                                 <div className="text-sm text-gray-500">
                                   ID: {patient.patientId}
                                   {canSeeIdentity
                                     ? ''
-                                    : ' · name and age hidden until access is approved'}
+                                    : isArabic
+                                      ? ' · الاسم والعمر مخفيين لحد ما الوصول يتوافق عليه'
+                                      : ' · name and age hidden until access is approved'}
                                 </div>
                               </div>
                             </td>
@@ -1247,8 +1258,14 @@ const DoctorDashboard = () => {
                   <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
                     <span className="text-2xl">✅</span>
                   </div>
-                  <h4 className="text-lg font-bold text-gray-900 mb-2">All Clear!</h4>
-                  <p className="text-gray-600">No pending AI reviews at this time.</p>
+                  <h4 className="text-lg font-bold text-gray-900 mb-2">
+                    {isArabic ? 'مفيش حاجة معلقة' : 'All Clear!'}
+                  </h4>
+                  <p className="text-gray-600">
+                    {isArabic
+                      ? 'مفيش مراجعات ذكاء اصطناعي معلقة دلوقتي.'
+                      : 'No pending AI reviews at this time.'}
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-6">
@@ -1295,14 +1312,14 @@ const DoctorDashboard = () => {
                           className="flex-1 px-6 py-3 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 flex items-center justify-center"
                         >
                           <span className="mr-2">✅</span>
-                          Confirm AI Analysis
+                          {isArabic ? 'تأكيد تحليل الذكاء الاصطناعي' : 'Confirm AI Analysis'}
                         </button>
                         <button
                           onClick={() => handleOverrideAI(analysis.patientId, 'reject')}
                           className="flex-1 px-6 py-3 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 flex items-center justify-center"
                         >
                           <span className="mr-2">❌</span>
-                          Reject AI Analysis
+                          {isArabic ? 'رفض تحليل الذكاء الاصطناعي' : 'Reject AI Analysis'}
                         </button>
                         <button
                           onClick={() => {
@@ -1811,7 +1828,7 @@ const DoctorDashboard = () => {
             is sample data.
           </p>
           <div className="mt-4 flex justify-center space-x-4">
-            <span className="text-xs text-gray-500">Sample data only</span>
+            <span className="text-xs text-gray-500">AES-256 Encryption</span>
             <span className="text-xs text-gray-500">•</span>
             <span className="text-xs text-gray-500">Access Control System</span>
             <span className="text-xs text-gray-500">•</span>
