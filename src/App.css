@@ -379,3 +379,15 @@ html[dir='ltr'] .language-toggle-anchor {
   right: 1rem;
   left: auto;
 }
+
+/* The demo strip is fixed to the bottom of the window, so the last rows of a
+   page would otherwise sit underneath it. Leave room for it while it is open. */
+body.demo-banner-open {
+  padding-bottom: 8rem;
+}
+
+@media (min-width: 640px) {
+  body.demo-banner-open {
+    padding-bottom: 4.5rem;
+  }
+}
