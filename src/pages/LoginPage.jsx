@@ -561,6 +561,21 @@ const LoginPage = () => {
               </div>
 
 
+              {/* Contact: her own address is the only public contact detail here */}
+              <div className="mt-4 text-center">
+                <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  {isArabic ? 'للتواصل:' : 'Contact:'}{' '}
+                  <a
+                    href="mailto:nadasobhy367@gmail.com"
+                    className={`underline underline-offset-2 ${
+                      isDark ? 'text-blue-300 hover:text-blue-200' : 'text-blue-700 hover:text-blue-800'
+                    }`}
+                  >
+                    nadasobhy367@gmail.com
+                  </a>
+                </p>
+              </div>
+
               {/* Dev reset */}
               {process.env.NODE_ENV === 'development' && (
                 <div
