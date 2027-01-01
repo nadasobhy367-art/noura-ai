@@ -82,6 +82,14 @@ const DemoModeBanner = () => {
           ))}
         </span>
 
+        <a
+          href="mailto:nadasobhy367@gmail.com"
+          className="rounded-full bg-amber-100/80 px-2.5 py-1 text-xs font-bold text-amber-950 underline underline-offset-2 transition hover:bg-amber-50"
+          title={isArabic ? 'ابعت ملاحظاتك على العنوان ده' : 'Send feedback to this address'}
+        >
+          {isArabic ? 'ملاحظاتك: ' : 'Feedback: '}nadasobhy367@gmail.com
+        </a>
+
         <button
           type="button"
           onClick={logout}
