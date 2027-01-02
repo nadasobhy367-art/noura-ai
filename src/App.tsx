@@ -4,9 +4,6 @@ import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute, useAuth } from './contexts/AuthContext';
-import { demoUserForRole, startDemoSession } from './utils/demoData';
-import { startUserSession } from './utils/analyticsService';
-import { REAL_LOGIN_ENABLED } from './config/api';
 import LanguageToggle from './components/LanguageToggle';
 import LogoutGear from './components/LogoutGear';
 import ArabicTextRuntime from './components/ArabicTextRuntime';
@@ -59,39 +56,13 @@ const RoleBasedRedirect: FC = () => {
  * Front door of the published demo.
  *
  * The published build has no backend, so a real sign-in there can never
- * succeed. A visitor opening the site would land on a login box they cannot
- * get past. So the site lands in the demo itself: the sample session starts as
- * a doctor and the doctor dashboard opens, with the demo strip along the bottom
- * saying on every screen that the data is sample data. The login page is still
- * reachable at /login for anyone who wants it.
- *
- * A local development build keeps the real login screen instead.
+ * succeed. The site opens on the login page rather than inside a session: the
+ * visitor starts at the front door and uses the "Enter demo" button there to
+ * look around the sample data as any role, with no account needed. Every link
+ * that is shared (portfolio, CV, LinkedIn, email) points at this same root URL,
+ * so all of them land on the login page.
  */
-const DemoEntry: FC = () => {
-  const { user, login } = useAuth();
-
-  useEffect(() => {
-    if (REAL_LOGIN_ENABLED || user) return;
-
-    // demoData.js is plain JS, so its sample user is cast to the app's User type
-    const demoUser = demoUserForRole('doctor') as unknown as Parameters<typeof login>[0];
-    login(demoUser);
-    startDemoSession('doctor');
-    startUserSession(demoUser);
-  }, [user, login]);
-
-  if (REAL_LOGIN_ENABLED) return <RoleBasedRedirect />;
-  if (!user) return <LoadingScreen />;
-
-  const roleRoutes: Record<string, string> = {
-    doctor: '/doctor-dashboard',
-    nurse: '/nurse-dashboard',
-    admin: '/admin-dashboard',
-    patient: '/patient-dashboard',
-  };
-
-  return <Navigate to={roleRoutes[user.role] || '/doctor-dashboard'} replace />;
-};
+const DemoEntry: FC = () => <Navigate to="/login" replace />;
 
 /**
  * Language switch and the sign-out button. Sign out only exists once someone
